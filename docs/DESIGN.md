@@ -48,7 +48,7 @@ Open the [editable design](https://www.figma.com/design/SmjnJOpLjsoTvF5TCHaxNf/U
 
 ### Static coverage audit — AUD-07 v0.1
 
-This audit is based on the checked-in schema at [design/aud-07-v0.1.json](design/aud-07-v0.1.json), not a live Figma inspection. It contains seven main screen frames and four hit-area frames. Each main frame currently represents a default state; the table separates screens already represented from state and validation gaps.
+This audit is based on the checked-in schema at [design/aud-07-v0.1.json](design/aud-07-v0.1.json), not a live Figma inspection. It contains seven main screen frames and five hit-area frames. Each main frame currently represents a default state; the table separates screens already represented from state and validation gaps.
 
 | Screen | Existing frame | Covered in v0.1 | Missing design states or validation |
 | --- | --- | --- | --- |
