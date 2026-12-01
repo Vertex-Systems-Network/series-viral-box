@@ -13,9 +13,9 @@ Baseline is `main` at [`7307e79`](https://github.com/Vertex-Systems-Network/seri
 
 Claimed in draft [PR #23](https://github.com/Vertex-Systems-Network/series-viral-box/pull/23), branch `codex/p1-02-catalog-api-contract`. The PR adds the OpenAPI 3.1 catalog contract, a reproducible browser/native client generator, canonical `GET /v1/titles/{id}` detail route with the old fixture route preserved, and filter-bound cursors. It adds contract drift checking to Catalog sync CI.
 
-**Local verification:** `pnpm install --frozen-lockfile`, `pnpm api:check`, `pnpm test` (28 passed), `pnpm --filter @series-viral-box/web build`, and `node --test scripts/platform-parity.test.mjs` (1 passed). Catalog sync and Media playback CI are running; the first Expo export exposed Metro resolution for the shared workspace client. Added an Expo watch-folder configuration. The local Expo dependencies are unavailable in this workspace, so the Expo rerun will verify that correction.
+**Verification:** `pnpm install --frozen-lockfile`, `pnpm api:check`, `pnpm test` (28 passed), `pnpm --filter @series-viral-box/web build`, and `node --test scripts/platform-parity.test.mjs` passed locally. Expo fixture, Catalog sync and Media playback CI all passed on `69caf1a`. A final same-origin detail proxy assertion was added to the parity test and passes locally; its CI run is pending.
 
-**Next action:** Push the implementation to PR #23, check its Catalog sync and Media playback runs, and record the CI result. P2-01 is independently ready after P1-01; take it after P1-02 is reviewed and merged.
+**Next action:** Confirm CI on the final parity assertion, then mark PR #23 ready for review. P2-01 is independently ready after P1-01; take it after P1-02 is reviewed and merged.
 
 ## Blocked external acceptance
 

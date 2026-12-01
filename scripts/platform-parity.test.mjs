@@ -56,6 +56,9 @@ test('Nest preserves fixture API responses and Next renders the catalog journey'
     const site = 'http://127.0.0.1:' + server.address().port;
     process.env.VIEWER_PUBLIC_ORIGIN = site;
     env.AUTH_PUBLIC_ORIGIN = site;
+    const proxiedTitle = await fetch(site + title);
+    assert.equal(proxiedTitle.status, 200);
+    assert.equal((await proxiedTitle.json()).id, 'demo-series');
     const catalog = await fetch(site + '/?source=fixture&locale=en');
     assert.equal(catalog.status, 200);
     const catalogHtml = await catalog.text();
