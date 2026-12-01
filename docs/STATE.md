@@ -14,3 +14,11 @@ Baseline is [main at `d5e0dd9`](https://github.com/Vertex-Systems-Network/series
 **Active task:** P1-01 is claimed in [draft PR #21](https://github.com/Vertex-Systems-Network/series-viral-box/pull/21). Continue on `codex/p1-01-episode-rights`. Add the next SQL migration for episode distribution rights and test provider identity, locale isolation and window expiry with synthetic data. Run `pnpm install --frozen-lockfile`, `pnpm test`, and verify Catalog sync CI. Preserve previously applied migrations. The latest local worktree operation was blocked by a tool approval usage limit, so implementation and verification of this task are pending.
 
 After P1-01 merges, check the backlog for P1-02 API contract generation and P2-01 sync semantics. The Figma/design track is outside the current implementation loop. Live release and actual device validation stay open until their external dependencies are available.
+
+## 2026-12-01 continuation checkpoint
+
+**P1-01:** Implemented on `codex/p1-01-episode-rights`, claimed by [draft PR #21](https://github.com/Vertex-Systems-Network/series-viral-box/pull/21). Added migration `006-episode-distribution-rights.sql` with source/title/locale/episode identity, territory, independent playback/rehosting/download permissions, revision and evidence reference, and a half-open effective window. Added deterministic PGlite assertions for source and locale isolation, duplicate revision rejection, missing episode rejection, invalid windows, and expiry at the exclusive end boundary. Existing migrations remain unchanged.
+
+**Verification:** `pnpm install --frozen-lockfile` passed with pnpm 11.25.0. `pnpm test` passed: 28 tests, 0 failures. Catalog sync CI passed. Media playback CI is running.
+
+**Next action:** Review and merge P1-01 after CI. Then begin P1-02 contract generation and P2-01 sync semantics per BACKLOG.md. Device acceptance and P0-02 live-source qualification remain externally blocked.
