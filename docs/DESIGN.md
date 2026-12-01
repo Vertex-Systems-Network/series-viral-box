@@ -69,6 +69,10 @@ This audit is based on the checked-in schema at [design/aud-07-v0.1.json](design
 
 #### P4-01 completion gate
 
+Run `pnpm design:audit` to check the checked-in schema for required fields, unique IDs, supported node types, finite geometry, child bounds and the v0.1 frame inventory. This structural check does not inspect screenshots or determine visual/accessibility acceptance.
+
+On AUD-07 v0.1, the command reports 203 canvas nodes, seven screens, five hit-area frames and zero structural errors.
+
 1. Reconnect the paired Figma plugin, inspect the current editable frames, and capture the desktop and each phone frame.
 2. Add explicit loading, empty, error, sign-in-required, permission-denied, expired-grant and media-unavailable variants for affected journeys.
 3. Validate 320 px reflow, keyboard/focus, zoom, contrast, reduced motion, long localized labels and RTL order; record screenshots and resolved defects.
