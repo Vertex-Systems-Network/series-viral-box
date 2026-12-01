@@ -95,7 +95,7 @@ test('recovers an interrupted run and advances its watermark only on completion'
     });
     const lastSuccess = (await health()).last_success_at;
     await db.query(
-      "INSERT INTO catalog_sync_run (id, source, status) VALUES (gen_random_uuid(), $1, 'running')",
+      "INSERT INTO catalog_sync_run (id, source, status, started_at) VALUES (gen_random_uuid(), $1, 'running', now() - interval '1 hour')",
       [source],
     );
 
