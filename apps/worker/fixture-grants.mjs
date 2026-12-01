@@ -18,7 +18,8 @@ export async function resolveFixtureGrant(db, signer, { titleId, locale, episode
        (asset.source, asset.title_id, asset.locale, asset.episode_id) AND episode.is_available
      WHERE asset.source = 'fixture' AND asset.title_id = $1 AND asset.locale = $2 AND asset.episode_id = $3
        AND asset.available_at IS NOT NULL AND asset.storage_bucket IS NOT NULL AND asset.storage_prefix IS NOT NULL
-     ORDER BY asset.available_at DESC, asset.checksum DESC LIMIT 1`,
+       AND asset.is_active
+     LIMIT 1`,
     [titleId, locale, episodeId],
   );
   if (!asset) return null;

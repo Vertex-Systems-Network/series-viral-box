@@ -92,8 +92,8 @@ test('Nest preserves fixture API responses and Next renders the catalog journey'
     await mkdir(join(root, prefix), { recursive: true });
     await writeFile(join(root, prefix, 'episode.mp4'), 'fixture-bytes');
     await db.query(`INSERT INTO fixture_media_asset
-      (source, title_id, locale, episode_id, checksum, storage_bucket, storage_prefix, available_at)
-      VALUES ('fixture', 'demo-series', 'en', 'demo-1', $1, $2, $3, now())`, [checksum, 'local:' + root, prefix]);
+      (source, title_id, locale, episode_id, checksum, storage_bucket, storage_prefix, available_at, is_active)
+      VALUES ('fixture', 'demo-series', 'en', 'demo-1', $1, $2, $3, now(), true)`, [checksum, 'local:' + root, prefix]);
     const allowed = await post('/v1/fixture-playback?titleId=demo-series&locale=en&episodeId=demo-1&kind=download', site, cookie);
     assert.equal(allowed.status, 200);
     const grant = await allowed.json();

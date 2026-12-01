@@ -1,26 +1,27 @@
 # Current project handoff
 
-Baseline is `main` at [`67b5422`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/67b542254f2619babe1d0ab08e471384ac926f3d), which merged P2-01. Use [BACKLOG.md](BACKLOG.md) for task status, [AUDIT.md](AUDIT.md) for acceptance gaps, and [PLAN.md](PLAN.md) for architecture. Figma/design and AI scheduling remain outside this implementation loop.
+Baseline is `main` at [`708bae3`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/708bae3f40efa173064a532e0b23a2b3a842aa18), which includes merged P2-02. P1-02 is merged in PR #23, P2-01 in PR #24, and P2-02 in PR #25. Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. Figma/design and AI scheduling remain outside this implementation loop.
 
-## Active task: P2-02
+## Review: P3-01
 
-Claimed in draft [PR #25](https://github.com/Vertex-Systems-Network/series-viral-box/pull/25), branch `codex/p2-02-sync-health-resilience`.
+Claimed in draft [PR #26](https://github.com/Vertex-Systems-Network/series-viral-box/pull/26), branch `codex/p3-01-ingest-storage-pipeline`, from main `67b5422`. P2-02 is merged in [PR #25](https://github.com/Vertex-Systems-Network/series-viral-box/pull/25).
 
-**Goal:** Extend the verified snapshot/tombstone worker with source health visibility, safe admin resync, bounded transient retries, incomplete-run protection and adapter contract drift checks.
+**Scope:** Recoverable fixture ingest and object storage publication only. Added migration `009-media-ingest-lifecycle.sql` with durable per-version attempt state and a single active asset pointer. Package validation checks MP4 checksum, duration and video stream plus HLS playlist and segment files. Uploads are staged at a persisted prefix, verified by byte length, then activated in one transaction. A failed replacement leaves the prior version active; retries resume the same prefix; ambiguous commit replies reconcile against the active pointer. Added `pnpm media:ingest:fixture` and documented local/S3-compatible setup. No external provider content or production rights assumptions.
 
-**Acceptance:** Verify source health fields and partial runs; resync records and resumes from committed checkpoints; 429/5xx retries honor `Retry-After` with a bound; permanent and schema errors do not advance checkpoints; incomplete scans never imply removals; deterministic drift fixtures and local/CI checks pass.
+**Verification:** `pnpm install --frozen-lockfile`, `pnpm test` (41 passed), `pnpm api:check`, `pnpm adapters:check`, `pnpm --filter @series-viral-box/web build`, `node --test scripts/platform-parity.test.mjs` (run after the build), and `git diff --check` passed. The new PGlite/FFmpeg integration test covers partial upload/retry, old-version grants, atomic replacement, duplicate job, and lost COMMIT response reconciliation. P3 CI is pending on PR #26.
 
-**Implemented:** Migration `008-sync-health-resilience.sql` adds normalized run failure codes and an expanded health view, plus audited admin resync events. The loopback admin API now exposes authenticated source health and configured-source resync; retries are bounded and respect `Retry-After`; `pnpm adapters:check` validates the fixture adapters against the documented contract in CI. Resync reuses the per-source lock and committed checkpoint.
+**Next:** Maintainer review and merge of PR #26 against main; P2-02 is already merged in PR #25. Catalog sync CI #141 and Media playback CI #101 passed on the current implementation tree. After P3-01 merges, P3-02 becomes dependency-ready. P2-02 is merged in PR #25.
 
-**Verification:** Frozen install, all 40 worker tests, `pnpm api:check`, `pnpm adapters:check`, web build, and Next/Nest platform parity passed locally. Fresh Catalog sync and Media playback CI are pending for the implementation commit.
+## Verified checkpoints
 
-**Next:** Push implementation, confirm Catalog sync and Media playback CI, then mark PR #25 ready. P3-01 is independently ready after P2-01 merged and is the next task in this run. Fixture data only; live source qualification remains blocked.
+| Area | Evidence |
+| --- | --- |
+| Workspace and integration | Local Postgres, Redis and private S3 round trips plus frozen pnpm install; see prior infrastructure/pnpm CI in repository history. |
+| Viewer and delivery | Chromium fixture playback, progress, recovery, native signed HLS/MP4 decode and private-origin CDN path are covered by Media playback CI. |
+| Expo | Android/iOS JS exports pass; real device playback/interruption/download still needs emulator or device acceptance. |
+| Providers | Fixture sync only. Live candidate `reelfren/anamana` remains blocked on authoritative inventory, documented provider limits, approved media and distribution rights. |
+| Catalog contract | OpenAPI 3.1, generated browser/native clients, stable filter-bound cursors and contract drift CI merged in PR #23. |
 
-## Verified gates
+## External blockers
 
-- P1-02 merged in [PR #23](https://github.com/Vertex-Systems-Network/series-viral-box/pull/23): OpenAPI 3.1, generated browser/native clients, filter-bound cursors, canonical title detail route and contract drift CI.
-- P2-01 merged in [PR #24](https://github.com/Vertex-Systems-Network/series-viral-box/pull/24): versioned snapshot/tombstone sync, resumable checkpoint reconciliation and availability filtering. The integrated branch passed 33 tests, contract check, web build, parity, Catalog sync CI and Media playback CI.
-
-## External acceptance still blocked
-
-P0-02 needs authoritative inventory, provider limits, approved media and rights evidence. Android/iOS playback and download acceptance still needs an emulator or device. Do not infer live rights from fixture data.
+P0-02 needs authoritative inventory, documented rate limits, approved media and distribution-rights evidence. Actual Android/iOS device acceptance needs a runtime device or simulator. Fixture evidence cannot establish live rights.

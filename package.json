@@ -10,7 +10,8 @@
     "api:check": "node scripts/generate-catalog-client.mjs --check",
     "adapters:check": "node scripts/check-adapter-contract.mjs",
     "test": "node --test apps/worker/*.test.mjs",
-    "sync:fixture": "node apps/worker/run.mjs"
+    "sync:fixture": "node apps/worker/run.mjs",
+    "media:ingest:fixture": "node scripts/ingest-fixture-media.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.0",
