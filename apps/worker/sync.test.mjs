@@ -2,12 +2,16 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
+import { createFixtureAdapter, createFixtureIncrementalAdapter } from './adapter.mjs';
+import { catalogResponse } from './catalog-api.mjs';
+import { migrateCatalog } from './migrate-catalog.mjs';
+import { runSync } from './run-sync.mjs';
 import { syncCatalog } from './sync.mjs';
 
 test('sync imports, replays, updates and preserves existing episodes', async () => {
   const db = new PGlite();
   try {
-    await db.exec(await readFile(new URL('../../db/catalog.sql', import.meta.url), 'utf8'));
+    await migrateCatalog(db);
     const catalog = JSON.parse(await readFile(new URL('./fixture.json', import.meta.url), 'utf8'));
     assert.deepEqual(await syncCatalog(db, catalog), { titles: 1, episodes: 1 });
     await syncCatalog(db, catalog);
@@ -45,7 +49,7 @@ test('a failed page leaves a durable resume cursor and run history', async () =>
   const { runSync } = await import('./run-sync.mjs');
   const db = new PGlite();
   try {
-    await db.exec(await readFile(new URL('../../db/catalog.sql', import.meta.url), 'utf8'));
+    await migrateCatalog(db);
     const { titles } = JSON.parse(await readFile(new URL('./fixture.json', import.meta.url), 'utf8'));
     const source = 'paged-fixture';
     await assert.rejects(runSync(db, {
@@ -77,10 +81,9 @@ test('a failed page leaves a durable resume cursor and run history', async () =>
 });
 
 test('recovers an interrupted run and advances its watermark only on completion', async () => {
-  const { runSync } = await import('./run-sync.mjs');
   const db = new PGlite();
   try {
-    await db.exec(await readFile(new URL('../../db/catalog.sql', import.meta.url), 'utf8'));
+    await migrateCatalog(db);
     const source = 'incremental-fixture';
     const run = fetchPage => runSync(db, { source, fetchPage });
     const health = async () => (await db.query('SELECT * FROM catalog_source_health')).rows[0];
@@ -118,6 +121,192 @@ test('recovers an interrupted run and advances its watermark only on completion'
       assert.equal(options.watermark, 'version-2');
       return { titles: [], nextCursor: null };
     });
+  } finally {
+    await db.close();
+  }
+});
+
+test('authoritative snapshot removals wait for completion and resume the same snapshot', async () => {
+  const db = new PGlite();
+  const source = 'fixture';
+  try {
+    await migrateCatalog(db);
+    const original = {
+      source,
+      titles: [
+        { id: 'keep', locale: 'en', name: 'Keep', synopsis: '', episodes: [
+          { id: 'one', number: 1, name: 'One' }, { id: 'two', number: 2, name: 'Two' },
+        ] },
+        { id: 'retire', locale: 'en', name: 'Retire', synopsis: '', episodes: [
+          { id: 'last', number: 1, name: 'Last' },
+        ] },
+      ],
+    };
+    await syncCatalog(db, original);
+
+    await assert.rejects(runSync(db, {
+      source,
+      async fetchPage(cursor, checkpoint) {
+        if (cursor === null) {
+          assert.equal(checkpoint.snapshotId, null);
+          return {
+            titles: [{ ...original.titles[0], episodes: [original.titles[0].episodes[0]] }],
+            nextCursor: 'snapshot-page-2', snapshotId: 'authoritative-v2',
+          };
+        }
+        assert.equal(checkpoint.snapshotId, 'authoritative-v2');
+        throw new Error('feed interrupted');
+      },
+    }), /feed interrupted/);
+    assert.deepEqual((await db.query(
+      'SELECT upstream_id, is_available FROM catalog_title WHERE source = $1 ORDER BY upstream_id', [source],
+    )).rows, [{ upstream_id: 'keep', is_available: true }, { upstream_id: 'retire', is_available: true }]);
+    assert.deepEqual((await db.query(
+      `SELECT upstream_id, is_available FROM catalog_episode
+       WHERE source = $1 AND title_id = 'keep' ORDER BY upstream_id`, [source],
+    )).rows, [{ upstream_id: 'one', is_available: true }, { upstream_id: 'two', is_available: true }]);
+
+    await runSync(db, {
+      source,
+      async fetchPage(cursor, checkpoint) {
+        assert.equal(cursor, 'snapshot-page-2');
+        assert.equal(checkpoint.snapshotId, 'authoritative-v2');
+        return { titles: [], nextCursor: null, snapshotId: 'authoritative-v2', snapshotComplete: true, watermark: 'v2' };
+      },
+    });
+    assert.deepEqual((await db.query(
+      'SELECT upstream_id, is_available FROM catalog_title WHERE source = $1 ORDER BY upstream_id', [source],
+    )).rows, [{ upstream_id: 'keep', is_available: true }, { upstream_id: 'retire', is_available: false }]);
+    assert.deepEqual((await db.query(
+      `SELECT upstream_id, is_available FROM catalog_episode
+       WHERE source = $1 AND title_id = 'keep' ORDER BY upstream_id`, [source],
+    )).rows, [{ upstream_id: 'one', is_available: true }, { upstream_id: 'two', is_available: false }]);
+    assert.equal((await db.query(
+      'SELECT count(*)::int AS count FROM catalog_title WHERE source = $1', [source],
+    )).rows[0].count, 2, 'removed records remain available for history and foreign-key references');
+    assert.deepEqual((await db.query(
+      'SELECT cursor, watermark, snapshot_id FROM catalog_checkpoint WHERE source = $1', [source],
+    )).rows, [{ cursor: null, watermark: 'v2', snapshot_id: null }]);
+    assert.equal((await db.query('SELECT * FROM catalog_sync_snapshot_seen')).rows.length, 0);
+  } finally {
+    await db.close();
+  }
+});
+
+test('incremental tombstones are explicit and commit with their watermark', async () => {
+  const db = new PGlite();
+  try {
+    await migrateCatalog(db);
+    await syncCatalog(db, {
+      source: 'fixture',
+      titles: [
+        { id: 'series', locale: 'en', name: 'Series', synopsis: '', episodes: [
+          { id: 'one', number: 1, name: 'One' }, { id: 'two', number: 2, name: 'Two' },
+        ] },
+        { id: 'deleted', locale: 'en', name: 'Deleted', synopsis: '', episodes: [
+          { id: 'last', number: 1, name: 'Last' },
+        ] },
+      ],
+    });
+    const delta = createFixtureIncrementalAdapter('fixture', {
+      baseWatermark: null,
+      watermark: 'delta-v2',
+      pages: [
+        { removedEpisodes: [{ titleId: 'series', locale: 'en', episodeId: 'two' }] },
+        { removedTitles: [{ titleId: 'deleted', locale: 'en' }] },
+      ],
+    });
+    assert.equal((await runSync(db, delta)).pages, 2);
+    assert.deepEqual((await db.query(
+      'SELECT upstream_id, is_available FROM catalog_title WHERE source = $1 ORDER BY upstream_id', ['fixture'],
+    )).rows, [{ upstream_id: 'deleted', is_available: false }, { upstream_id: 'series', is_available: true }]);
+    assert.deepEqual((await db.query(
+      `SELECT title_id, upstream_id, is_available FROM catalog_episode
+       WHERE source = $1 ORDER BY title_id, upstream_id`, ['fixture'],
+    )).rows, [
+      { title_id: 'deleted', upstream_id: 'last', is_available: false },
+      { title_id: 'series', upstream_id: 'one', is_available: true },
+      { title_id: 'series', upstream_id: 'two', is_available: false },
+    ]);
+    assert.equal((await db.query(
+      'SELECT watermark FROM catalog_checkpoint WHERE source = $1', ['fixture'],
+    )).rows[0].watermark, 'delta-v2');
+    assert.equal((await runSync(db, delta)).pages, 1, 'an already-applied fixture delta is empty at its watermark');
+    const get = path => catalogResponse(db, new URL(path, 'http://localhost'), 'GET');
+    assert.deepEqual(await (await get('/v1/providers')).json(), { providers: ['fixture'] });
+    assert.deepEqual((await (await get('/v1/titles?source=fixture')).json()).titles.map(item => item.id), ['series']);
+    assert.equal((await get('/v1/title?source=fixture&locale=en&id=deleted')).status, 404);
+    assert.deepEqual((await (await get('/v1/title?source=fixture&locale=en&id=series')).json()).episodes.map(item => item.id), ['one']);
+  } finally {
+    await db.close();
+  }
+});
+
+test('fixture adapter pages an immutable authoritative snapshot', async () => {
+  const catalog = {
+    source: 'fixture',
+    titles: [
+      { id: 'one', locale: 'en', name: 'One', synopsis: '', episodes: [] },
+      { id: 'two', locale: 'en', name: 'Two', synopsis: '', episodes: [] },
+    ],
+  };
+  const adapter = createFixtureAdapter(catalog, { pageSize: 1 });
+  const first = await adapter.fetchPage(null, { snapshotId: null });
+  assert.equal(first.titles[0].id, 'one');
+  assert.equal(first.snapshotComplete, false);
+  assert.ok(first.nextCursor);
+  const final = await adapter.fetchPage(first.nextCursor, { snapshotId: first.snapshotId });
+  assert.equal(final.titles[0].id, 'two');
+  assert.equal(final.snapshotComplete, true);
+  assert.equal(final.nextCursor, null);
+  const changed = createFixtureAdapter({ ...catalog, titles: [{ ...catalog.titles[0], name: 'Changed' }] }, { pageSize: 1 });
+  await assert.rejects(changed.fetchPage(first.nextCursor, { snapshotId: first.snapshotId }), /Fixture changed/);
+});
+
+test('a failed page transaction rolls back titles and its checkpoint together', async () => {
+  const db = new PGlite();
+  try {
+    await migrateCatalog(db);
+    const fixture = JSON.parse(await readFile(new URL('./fixture.json', import.meta.url)));
+    const connection = {
+      async query(sql, params) {
+        if (sql.includes('INSERT INTO catalog_checkpoint')) throw new Error('checkpoint write failed');
+        return db.query(sql, params);
+      },
+    };
+    await assert.rejects(runSync(connection, {
+      source: fixture.source,
+      async fetchPage() { return { titles: fixture.titles, nextCursor: null }; },
+    }), /checkpoint write failed/);
+    assert.equal((await db.query('SELECT count(*)::int AS count FROM catalog_title')).rows[0].count, 0);
+    assert.equal((await db.query('SELECT count(*)::int AS count FROM catalog_checkpoint')).rows[0].count, 0);
+    assert.deepEqual((await db.query('SELECT status, pages FROM catalog_sync_run')).rows,
+      [{ status: 'failed', pages: 0 }]);
+  } finally {
+    await db.close();
+  }
+});
+
+test('a repeated page cursor fails without replaying or advancing the checkpoint', async () => {
+  const db = new PGlite();
+  try {
+    await migrateCatalog(db);
+    const fixture = JSON.parse(await readFile(new URL('./fixture.json', import.meta.url)));
+    let calls = 0;
+    await assert.rejects(runSync(db, {
+      source: 'repeat-fixture',
+      async fetchPage(cursor) {
+        calls += 1;
+        if (cursor === null) return { titles: fixture.titles, nextCursor: 'repeat-page' };
+        return { titles: fixture.titles, nextCursor: 'repeat-page' };
+      },
+    }), /Invalid or repeated pagination cursor/);
+    assert.equal(calls, 2);
+    assert.deepEqual((await db.query('SELECT cursor FROM catalog_checkpoint WHERE source = $1', ['repeat-fixture'])).rows,
+      [{ cursor: 'repeat-page' }]);
+    assert.equal((await db.query('SELECT count(*)::int AS count FROM catalog_title WHERE source = $1', ['repeat-fixture'])).rows[0].count, 1);
+    assert.deepEqual((await db.query('SELECT status, pages FROM catalog_sync_run')).rows,
+      [{ status: 'failed', pages: 1 }]);
   } finally {
     await db.close();
   }

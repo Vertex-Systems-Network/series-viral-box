@@ -9,9 +9,9 @@ const versionQuery = 'SELECT version, name, checksum, applied_at FROM catalog_sc
 test('installs the catalog schema once and rejects divergent history', async () => {
   const db = new PGlite();
   try {
-    assert.deepEqual(await migrateCatalog(db), [1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(await migrateCatalog(db), [1, 2, 3, 4, 5, 6, 7]);
     const { rows } = await db.query(versionQuery);
-    assert.deepEqual(rows.map(row => row.version), [1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(rows.map(row => row.version), [1, 2, 3, 4, 5, 6, 7]);
     assert.ok(rows.every(row => /^[a-f0-9]{64}$/.test(row.checksum)));
     assert.deepEqual(await migrateCatalog(db), []);
     assert.deepEqual((await db.query(versionQuery)).rows, rows);
@@ -37,12 +37,13 @@ test('adopts existing catalog, account and published asset rows', async () => {
       VALUES ('fixture', 'title', 'en', 'episode', repeat('a', 64), 'fixture-bucket', 'fixture-prefix', now());
     `);
     const queries = [
-      'SELECT * FROM catalog_title', 'SELECT * FROM catalog_episode',
+      'SELECT source, upstream_id, locale, name, synopsis FROM catalog_title',
+      'SELECT source, title_id, locale, upstream_id, episode_number, name FROM catalog_episode',
       'SELECT * FROM app_user', 'SELECT * FROM fixture_media_asset',
     ];
     const before = [];
     for (const query of queries) before.push((await db.query(query)).rows);
-    assert.deepEqual(await migrateCatalog(db), [1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(await migrateCatalog(db), [1, 2, 3, 4, 5, 6, 7]);
     for (const [index, query] of queries.entries()) {
       assert.deepEqual((await db.query(query)).rows, before[index]);
     }
@@ -64,7 +65,7 @@ test('rolls back schema and ledger together on migration failure', async () => {
     await assert.rejects(migrateCatalog(client), /Injected migration failure/);
     const { rows } = await db.query("SELECT to_regclass('catalog_title') AS catalog, to_regclass('catalog_schema_migration') AS ledger");
     assert.deepEqual(rows, [{ catalog: null, ledger: null }]);
-    assert.deepEqual(await migrateCatalog(db), [1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(await migrateCatalog(db), [1, 2, 3, 4, 5, 6, 7]);
   } finally {
     await db.close();
   }
@@ -73,13 +74,13 @@ test('rolls back schema and ledger together on migration failure', async () => {
 test('stores episode rights by source and locale and enforces the effective window', async () => {
   const db = new PGlite();
   try {
-    assert.deepEqual(await migrateCatalog(db), [1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(await migrateCatalog(db), [1, 2, 3, 4, 5, 6, 7]);
     await db.exec(`
-      INSERT INTO catalog_title VALUES
+      INSERT INTO catalog_title (source, upstream_id, locale, name, synopsis) VALUES
         ('provider-a', 'series-1', 'en', 'Series EN', ''),
         ('provider-a', 'series-1', 'ar', 'Series AR', ''),
         ('provider-b', 'series-1', 'en', 'Other provider series', '');
-      INSERT INTO catalog_episode VALUES
+      INSERT INTO catalog_episode (source, title_id, locale, upstream_id, episode_number, name) VALUES
         ('provider-a', 'series-1', 'en', 'episode-1', 1, 'Episode EN'),
         ('provider-a', 'series-1', 'ar', 'episode-1', 1, 'Episode AR'),
         ('provider-b', 'series-1', 'en', 'episode-1', 1, 'Other provider episode');

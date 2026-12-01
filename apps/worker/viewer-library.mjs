@@ -27,7 +27,7 @@ export async function viewerLibraryResponse(db, request, site, native) {
       `SELECT b.source, b.title_id, b.locale, t.name, b.saved_at
        FROM viewer_bookmark b JOIN catalog_title t
        ON (b.source,b.title_id,b.locale)=(t.source,t.upstream_id,t.locale)
-       WHERE b.user_id=$1 ORDER BY saved_at DESC, b.source, b.title_id, b.locale LIMIT 100`, [user.id],
+       WHERE b.user_id=$1 AND t.is_available ORDER BY saved_at DESC, b.source, b.title_id, b.locale LIMIT 100`, [user.id],
     ) : await db.query(
       `SELECT source,title_id,locale,episode_id,position_seconds,updated_at FROM viewer_progress
        WHERE user_id=$1 ORDER BY updated_at DESC,source,title_id,locale,episode_id LIMIT 100`, [user.id],

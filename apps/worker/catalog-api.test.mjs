@@ -3,12 +3,13 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { catalogResponse } from './catalog-api.mjs';
+import { migrateCatalog } from './migrate-catalog.mjs';
 import { syncCatalog } from './sync.mjs';
 
 test('catalog reads, filters and paginates imported records', async () => {
   const db = new PGlite();
   try {
-    await db.exec(await readFile(new URL('../../db/catalog.sql', import.meta.url), 'utf8'));
+    await migrateCatalog(db);
     const fixture = JSON.parse(await readFile(new URL('./fixture.json', import.meta.url)));
     await syncCatalog(db, fixture);
     const [title] = fixture.titles;

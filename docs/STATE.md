@@ -8,9 +8,11 @@ Baseline is `main` at [`7307e79`](https://github.com/Vertex-Systems-Network/seri
 
 ## Active task: P2-01
 
-Claimed in draft [PR #24](https://github.com/Vertex-Systems-Network/series-viral-box/pull/24), branch `codex/p2-01-fixture-sync-semantics`. The existing adapter and checkpoint worker cover basic fixture sync and failure recovery. Complete the P2-01 acceptance by specifying/reinforcing backfill and incremental adapter semantics, safe deletion handling, transaction boundaries and checkpoint recovery using fixture-only data.
+Claimed in draft [PR #24](https://github.com/Vertex-Systems-Network/series-viral-box/pull/24), branch `codex/p2-01-fixture-sync-semantics`. Added migration `007-catalog-snapshot-reconciliation.sql`, an immutable content-digest fixture adapter, a documented snapshot/incremental page contract, snapshot staging and terminal reconciliation, explicit title/episode tombstones, and soft availability filtering for catalog, coverage and new fixture grants. Partial scans never remove absent entries; snapshot removal happens only with its terminal checkpoint transaction.
 
-**Next action:** Inspect adapter and sync contracts against the acceptance criteria, then implement the missing semantics and tests. Keep source data synthetic; live-source qualification remains blocked.
+**Local verification:** `pnpm install --frozen-lockfile`, `pnpm test` (33 passed), `pnpm --filter @series-viral-box/web build`, and `node --test scripts/platform-parity.test.mjs` passed. CI for PR #24 is pending.
+
+**Next action:** Push the implementation to PR #24, check Catalog sync and Media playback CI, then mark it ready when all required checks pass. Source data stays synthetic; live-source qualification remains blocked.
 
 ## Blocked external acceptance
 
