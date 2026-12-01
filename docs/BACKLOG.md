@@ -26,7 +26,7 @@ This table is the source of truth for task status. GitHub issues can mirror task
 
 ## Post-audit execution queue
 
-Use the active task in STATE.md first. Then select the next ready, in-scope item across both tables. The phase table defines delivery gates. Fixture completion does not close a production phase. Draft work remains in review until merged.
+Use the active task in STATE.md first. Then select the next ready, in-scope item across both tables. The phase table defines delivery gates. Fixture completion does not close a production phase. Open pull requests remain in review until merged.
 
 | ID | Status | Dependency | Acceptance evidence |
 | --- | --- | --- | --- |
