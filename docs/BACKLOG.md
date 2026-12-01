@@ -8,7 +8,7 @@ This table is the source of truth for task status. GitHub issues can mirror task
 | P0-02 | Blocked | Planning PR merged | Register all supplied ReelFren and DramaFren variants with audit status. Select fixture source and track one live source with inventory, rate limits, media and rights evidence. Fixture work can proceed independently. |
 | P1-01 | Done | P0-01 | Add episode-scoped distribution rights migration and deterministic tests for provider identity, locale variants, territory and expiry. Merged in PR #21 with passing local and CI checks. |
 | P1-02 | In review | P1-01 | Implement catalog REST API and generated clients. Verify cursor pagination, provider filters and contract generation. Ready for review in PR #23; all local checks and required CI workflows passed. |
-| P2-01 | In progress | P1-01 | Build adapter interface and fixture backfill/incremental sync. Verify transaction, checkpoint recovery and deletion handling. Implemented in draft PR #24; local suite passes, CI pending. |
+| P2-01 | In review | P1-01 | Build adapter interface and fixture backfill/incremental sync. Verify transaction, checkpoint recovery and deletion handling. Ready for review in PR #24; 33 local tests plus Catalog sync and Media playback CI passed. |
 | P2-02 | Planned | P2-01 | Add source health, admin resync, contract drift detection, rate-limit retries and incomplete-run protection. |
 | P3-01 | Planned | P2-01 | Build on the verified local fixture packaging command to add ingest worker and storage pipeline. Verify HLS + MP4 output, atomic publish and idempotent retries. |
 | P3-02 | Planned | P3-01, P1-02 | Implement playback and download grants. Verify permissions, expiration, removed titles and a failed replacement. |
@@ -36,12 +36,12 @@ Use the active task in STATE.md first. Then select the next ready, in-scope item
 | AUD-04 | Done | OAuth callback code, AUD-03 migrations | Test successful and rejected token exchange with fixtures, then implement explicit authenticated linking. Live provider test needs HTTPS and real credentials. |
 | AUD-05 | Done | Registry and coverage tool | Separate discovery roots and actual provider inventories, track per-locale expected IDs and evidence, and compare catalog and media availability separately. Live completeness needs upstream exports. |
 | AUD-06 | Done | Local storage and CDN settings | Add CDN delivery integration and test against a private fixture origin. Live verification needs configured CDN and bucket. |
-| AUD-07 | In progress | Target architecture | Finalize design spec and move fixture UI/API toward Next.js and NestJS with contract parity. Start Expo after shared contracts are stable. |
+| AUD-07 | In progress | Target architecture | Finalize design spec and move fixture UI/API toward Next.js and NestJS with contract parity. Start Expo after shared contracts are stable. Outside the current implementation loop. |
 | AUD-08 | Done | Account recovery APIs, migration runner | Add durable mail delivery, signed-in profile/password/session controls, admin UI and audit events. Live delivery needs configured sender. |
 
 Draft pull requests, integrated test evidence, and the next action are in [STATE.md](STATE.md).
 
-AUD-07 fixture transport and Expo exports are merged through [PR #17](https://github.com/Vertex-Systems-Network/series-viral-box/pull/17). Actual device acceptance is pending. P1-01 is claimed in [PR #21](https://github.com/Vertex-Systems-Network/series-viral-box/pull/21).
+AUD-07 fixture transport and Expo exports are merged through [PR #17](https://github.com/Vertex-Systems-Network/series-viral-box/pull/17). Actual device acceptance is pending. P1-01 was merged in [PR #21](https://github.com/Vertex-Systems-Network/series-viral-box/pull/21).
 
 ## Task card
 

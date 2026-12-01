@@ -6,13 +6,13 @@ Baseline is `main` at [`7307e79`](https://github.com/Vertex-Systems-Network/seri
 
 [PR #23](https://github.com/Vertex-Systems-Network/series-viral-box/pull/23) is ready for review. It adds the OpenAPI catalog contract, generated web/native clients, stable filter-bound cursors, and canonical title detail routing with a compatibility alias. Local install, generated-contract check, all 28 worker tests, web build and Next/Nest parity pass. Catalog sync, Media playback and Expo fixture CI all pass.
 
-## Active task: P2-01
+## Review: P2-01
 
-Claimed in draft [PR #24](https://github.com/Vertex-Systems-Network/series-viral-box/pull/24), branch `codex/p2-01-fixture-sync-semantics`. Added migration `007-catalog-snapshot-reconciliation.sql`, an immutable content-digest fixture adapter, a documented snapshot/incremental page contract, snapshot staging and terminal reconciliation, explicit title/episode tombstones, and soft availability filtering for catalog, coverage and new fixture grants. Partial scans never remove absent entries; snapshot removal happens only with its terminal checkpoint transaction.
+[PR #24](https://github.com/Vertex-Systems-Network/series-viral-box/pull/24) is ready for review on branch `codex/p2-01-fixture-sync-semantics`. Added migration `007-catalog-snapshot-reconciliation.sql`, an immutable content-digest fixture adapter, a documented snapshot/incremental page contract, snapshot staging and terminal reconciliation, explicit title/episode tombstones, and soft availability filtering for catalog, coverage and new fixture grants. Partial scans never remove absent entries; snapshot removal happens only with its terminal checkpoint transaction.
 
-**Local verification:** `pnpm install --frozen-lockfile`, `pnpm test` (33 passed), `pnpm --filter @series-viral-box/web build`, and `node --test scripts/platform-parity.test.mjs` passed. CI for PR #24 is pending.
+**Verification:** `pnpm install --frozen-lockfile`, `pnpm test` (33 passed), `pnpm --filter @series-viral-box/web build`, and `node --test scripts/platform-parity.test.mjs` passed locally. [Catalog sync CI passed](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46645337071) and [Media playback CI passed](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46645337078).
 
-**Next action:** Push the implementation to PR #24, check Catalog sync and Media playback CI, then mark it ready when all required checks pass. Source data stays synthetic; live-source qualification remains blocked.
+**Next action:** Await maintainer review and merge. P2-02 and P3-01 depend on this merge. Source data stays synthetic; live-source qualification remains blocked.
 
 ## Blocked external acceptance
 
