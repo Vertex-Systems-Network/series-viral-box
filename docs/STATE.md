@@ -14,9 +14,9 @@ Baseline is `main` at [`5e39a65`](https://github.com/Vertex-Systems-Network/seri
 
 [PR #24](https://github.com/Vertex-Systems-Network/series-viral-box/pull/24) is ready for review on branch `codex/p2-01-fixture-sync-semantics`. It adds migration `007-catalog-snapshot-reconciliation.sql`, an immutable content-digest fixture adapter, a documented snapshot/incremental page contract, snapshot staging and terminal reconciliation, explicit title/episode tombstones, and soft availability filtering for catalog, coverage and new fixture grants. Partial scans never remove absent entries; snapshot removal happens only with its terminal checkpoint transaction. The branch now includes P1-02 from main, with both API contract and adapter links retained in README.
 
-**Verification:** Before integrating P1-02, `pnpm install --frozen-lockfile`, `pnpm test` (33 passed), `pnpm --filter @series-viral-box/web build`, and `node --test scripts/platform-parity.test.mjs` passed. [Catalog sync CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46645337071) and [Media playback CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46645337078) passed on implementation commit `fe93053`. Re-run the local checks on the merged branch before review.
+**Verification:** On the integrated branch, `pnpm install --frozen-lockfile`, `pnpm test` (33 passed), `pnpm api:check`, `pnpm --filter @series-viral-box/web build`, and `node --test scripts/platform-parity.test.mjs` passed. [Catalog sync CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46652200421) and [Media playback CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46652200414) passed on merge commit `7af38b3`.
 
-**Next action:** Verify the integrated branch and confirm PR #24 no longer has merge conflicts. P2-02 and P3-01 remain gated on P2-01 merging. Source data stays synthetic; live-source qualification remains blocked.
+**Next action:** Await maintainer review and merge. P2-02 and P3-01 remain gated on P2-01 merging. Source data stays synthetic; live-source qualification remains blocked.
 
 ## Blocked external acceptance
 
