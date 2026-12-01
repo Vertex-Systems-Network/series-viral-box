@@ -12,7 +12,7 @@ This table is the source of truth for task status. GitHub issues can mirror task
 | P2-02 | Done | P2-01 | Add source health, admin resync, contract drift detection, rate-limit retries and incomplete-run protection. Merged in PR #25; 40 local tests and Catalog sync/Media playback CI passed. |
 | P3-01 | Done | P2-01 | Build on verified fixture packaging command with a recoverable ingest worker and storage pipeline. Verify HLS + MP4 output, atomic publish and idempotent retries. Merged in PR #26; 41 local tests, Catalog sync CI #141 and Media playback CI #101 passed. |
 | P3-02 | Done | P3-01, P1-02 | Implement playback and download grants. Verify permissions, expiration, removed titles and a failed replacement. Merged in PR #27; 41 worker tests, 4 media-delivery tests, platform parity, API and adapter checks passed; Catalog sync and Media playback CI passed. |
-| P4-01 | In progress | Planning PR merged | Design track owns the responsive web, mobile and admin spec and visual QA. Coverage audit claimed in draft PR #29; Figma bridge unavailable, so visual acceptance remains open. |
+| P4-01 | In progress | Planning PR merged | Design track owns the responsive web, mobile and admin spec and visual QA. Static audit merged in PR #29; Figma bridge remains unavailable and visual acceptance stays open. |
 | P4-02 | Planned | P4-01, P1-02 | Implement web catalog, detail and search against shared API. Verify responsive layouts and keyboard navigation. |
 | P4-03 | Planned | P4-02, P3-02 | Implement web player/download and admin sync/asset pages. Verify complete fixture flow and failure states. |
 | P5-01 | Planned | P4-01, P1-02 | Implement native navigation, catalog and details. Verify iOS and Android layouts. |
