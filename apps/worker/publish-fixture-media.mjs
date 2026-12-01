@@ -100,19 +100,43 @@ export async function publishFixtureMedia(db, storage, directory, titleId, local
   }
 
   try {
-    for (const file of files) {
-      const key = prefix + '/' + file;
-      const sourcePath = join(directory, file);
-      const info = await stat(sourcePath);
-      await storage.put(key, sourcePath);
-      await storage.verify(key, info.size);
-    }
-
-    // Serialize versions per episode. The prior version stays active through every
-    // upload and verification step; pointer switch and attempt completion are one tx.
+    // Serialize retries for one checksum while objects are written. The prior
+    // episode version stays active until every uploaded object is verified.
     let activationCommitAttempted = false;
     await db.query('BEGIN');
     try {
+      const lockedAttempt = await db.query(
+        `SELECT status, storage_bucket, storage_prefix FROM fixture_media_ingest_attempt
+         WHERE source = 'fixture' AND title_id = $1 AND locale = $2 AND episode_id = $3 AND checksum = $4
+         FOR UPDATE`, [...identity, checksum],
+      );
+      if (lockedAttempt.rows[0]?.storage_bucket !== storage.bucket ||
+          lockedAttempt.rows[0]?.storage_prefix !== prefix) throw new Error('Fixture attempt changed during ingest');
+      const alreadyActive = await db.query(
+        `SELECT storage_prefix FROM fixture_media_asset
+         WHERE source = 'fixture' AND title_id = $1 AND locale = $2 AND episode_id = $3
+           AND checksum = $4 AND storage_bucket = $5 AND available_at IS NOT NULL AND is_active`,
+        [...identity, checksum, storage.bucket],
+      );
+      if (alreadyActive.rows.length) {
+        await db.query(
+          `UPDATE fixture_media_ingest_attempt SET status = 'published', failure_code = NULL, updated_at = now()
+           WHERE source = 'fixture' AND title_id = $1 AND locale = $2 AND episode_id = $3 AND checksum = $4`,
+          [...identity, checksum],
+        );
+        await db.query('COMMIT');
+        return alreadyActive.rows[0].storage_prefix;
+      }
+      for (const file of files) {
+        const key = prefix + '/' + file;
+        const sourcePath = join(directory, file);
+        const info = await stat(sourcePath);
+        await storage.put(key, sourcePath);
+        await storage.verify(key, info.size);
+      }
+
+      // Serialize version switches for the episode, preserving its old active version
+      // if any object upload or verification above failed.
       await db.query(
         `SELECT 1 FROM catalog_episode
          WHERE (source, title_id, locale, upstream_id) = ('fixture', $1, $2, $3) FOR UPDATE`, identity,
