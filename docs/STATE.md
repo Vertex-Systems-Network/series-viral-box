@@ -1,6 +1,6 @@
 # Current project handoff
 
-Baseline is `main` at [`e348234`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/e34823455b9133dbc9c1a9ad3ef7f105b91ce43a), including merged P3-02 (#27), P3-01 (#26), P2-02 (#25), P2-01 (#24), and P1-02 (#23). Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. Figma/design and AI scheduling remain outside this implementation loop.
+Baseline is `main` at [`e348234`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/e34823455b9133dbc9c1a9ad3ef7f105b91ce43a), including merged P3-02 (#27), P3-01 (#26), P2-02 (#25), P2-01 (#24), and P1-02 (#23). Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. AI scheduling remains outside this implementation loop. P4-01 design coverage is being audited from committed artifacts while the paired Figma bridge is unavailable.
 
 ## Completed: P3-02
 
