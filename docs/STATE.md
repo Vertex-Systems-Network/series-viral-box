@@ -1,6 +1,6 @@
 # Current project handoff
 
-Baseline is `main` at [`ca49034`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/ca49034ed8804dbcf3b030924803dd032ec79047), including merged P3-02 (#27), P3-01 (#26), P2-02 (#25), P2-01 (#24), and P1-02 (#23). Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. AI scheduling remains outside this implementation loop. P4-01 design coverage is being audited from committed artifacts while the paired Figma bridge is unavailable.
+Baseline is `main` at [`ca49034`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/ca49034ed8804dbcf3b030924803dd032ec79047), including merged P4-01 static audit (#29), P3-02 (#27), P3-01 (#26), P2-02 (#25), P2-01 (#24), and P1-02 (#23). Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. AI scheduling remains outside this implementation loop. The paired Figma bridge is unavailable, so only static design-schema checks can run.
 
 ## Completed: P3-02
 
@@ -12,11 +12,13 @@ Merged in [PR #27](https://github.com/Vertex-Systems-Network/series-viral-box/pu
 
 ## In progress: P4-01
 
-Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Network/series-viral-box/pull/29). Structural schema checks claimed in draft [PR #30](https://github.com/Vertex-Systems-Network/series-viral-box/pull/30), branch `codex/p4-01-schema-audit`, from main `ca49034`.
+Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Network/series-viral-box/pull/29). Structural schema validator tracked in [draft PR #30](https://github.com/Vertex-Systems-Network/series-viral-box/pull/30), branch `codex/p4-01-schema-audit`, from main `ca49034`.
 
-**Scope:** Add reproducible offline checks for the checked-in AUD-07 v0.1 schema: unique IDs, supported node types, required properties, finite geometry, child bounds and frame inventory. These checks cannot evaluate visual hierarchy, actual Figma layout behavior or accessibility.
+**Scope:** Audit the checked-in AUD-07 v0.1 schema against P4-01 screen/state, responsive, localization and accessibility acceptance. The live Figma plugin bridge currently returns HTTP 404, so this pass records static coverage only; no visual review or design acceptance is claimed.
 
-**Next:** Run the schema audit against v0.1 and record structural findings. Visual acceptance still requires the paired Figma bridge, screenshot review and responsive/accessibility checks. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
+**Verification:** `pnpm design:audit` reports 203 canvas nodes, 7 main screens, 5 hit-area frames and 0 structural errors for AUD-07 v0.1. `git diff --check` passed. This is not visual or accessibility acceptance.
+
+**Next:** Reconnect the paired Figma bridge, add missing state variants, and complete screenshot, responsive, RTL, accessibility and device checks. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
 ## Verified checkpoints
 
 | Area | Evidence |
