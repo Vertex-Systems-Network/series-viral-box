@@ -19,6 +19,6 @@ After P1-01 merges, check the backlog for P1-02 API contract generation and P2-0
 
 **P1-01:** Implemented on `codex/p1-01-episode-rights`, claimed by [draft PR #21](https://github.com/Vertex-Systems-Network/series-viral-box/pull/21). Added migration `006-episode-distribution-rights.sql` with source/title/locale/episode identity, territory, independent playback/rehosting/download permissions, revision and evidence reference, and a half-open effective window. Added deterministic PGlite assertions for source and locale isolation, duplicate revision rejection, missing episode rejection, invalid windows, and expiry at the exclusive end boundary. Existing migrations remain unchanged.
 
-**Verification:** `pnpm install --frozen-lockfile` passed with pnpm 11.25.0. `pnpm test` passed: 28 tests, 0 failures. Catalog sync CI passed. Media playback CI is running.
+**Verification:** `pnpm install --frozen-lockfile` passed with pnpm 11.25.0. `pnpm test` passed: 28 tests, 0 failures. [Catalog sync CI passed](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46625263917). [Media playback CI passed](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46625263509).
 
-**Next action:** Review and merge P1-01 after CI. Then begin P1-02 contract generation and P2-01 sync semantics per BACKLOG.md. Device acceptance and P0-02 live-source qualification remain externally blocked.
+**Next action:** Await maintainer review and merge. Then select P1-02 contract generation or P2-01 sync semantics per BACKLOG.md. Both depend on this merge. Device acceptance and P0-02 live-source qualification remain externally blocked.
