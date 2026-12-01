@@ -1,6 +1,6 @@
 import { resolveFixtureGrant } from './fixture-grants.mjs';
 
-export async function fixtureDemoResponse(db, local, enabled, url, method) {
+export async function fixtureDemoResponse(db, local, enabled, url, method, territory = 'PK') {
   if (url.pathname !== '/v1/fixture-playback') return null;
   const headers = { 'Cache-Control': 'no-store' };
   if (!enabled || !local) return Response.json({ error: 'unavailable' }, { status: 404, headers });
@@ -10,6 +10,6 @@ export async function fixtureDemoResponse(db, local, enabled, url, method) {
       !['playback', 'download'].includes(kind)) {
     return Response.json({ error: 'invalid_request' }, { status: 400, headers });
   }
-  const grant = await resolveFixtureGrant(db, local, { titleId, locale, episodeId, kind });
+  const grant = await resolveFixtureGrant(db, local, { titleId, locale, episodeId, kind, territory });
   return Response.json(grant ?? { error: 'unavailable' }, { status: grant ? 200 : 404, headers });
 }

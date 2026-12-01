@@ -94,6 +94,11 @@ test('Nest preserves fixture API responses and Next renders the catalog journey'
     await db.query(`INSERT INTO fixture_media_asset
       (source, title_id, locale, episode_id, checksum, storage_bucket, storage_prefix, available_at, is_active)
       VALUES ('fixture', 'demo-series', 'en', 'demo-1', $1, $2, $3, now(), true)`, [checksum, 'local:' + root, prefix]);
+    await db.query(`INSERT INTO episode_distribution_rights
+      (source, title_id, locale, episode_id, territory, revision, playback_allowed,
+       rehost_allowed, download_allowed, effective_from, effective_until, evidence_ref)
+      VALUES ('fixture', 'demo-series', 'en', 'demo-1', 'PK', 'rights-v1', false,
+       false, true, now() - interval '1 day', now() + interval '1 day', 'platform-parity-test')`);
     const allowed = await post('/v1/fixture-playback?titleId=demo-series&locale=en&episodeId=demo-1&kind=download', site, cookie);
     assert.equal(allowed.status, 200);
     const grant = await allowed.json();

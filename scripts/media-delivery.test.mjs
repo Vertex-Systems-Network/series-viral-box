@@ -65,6 +65,11 @@ async function verifyDelivery(useCdn, useNative = false) {
     await migrateCatalog(db);
     const fixture = JSON.parse(await readFile(new URL('../apps/worker/fixture.json', import.meta.url), 'utf8'));
     await syncCatalog(db, fixture);
+    await db.query(`INSERT INTO episode_distribution_rights
+      (source, title_id, locale, episode_id, territory, revision, playback_allowed,
+       rehost_allowed, download_allowed, effective_from, effective_until, evidence_ref)
+      VALUES ('fixture', 'demo-series', 'en', 'demo-1', 'PK', 'rights-v1', true,
+       true, true, now() - interval '1 day', now() + interval '1 day', 'media-delivery-test')`);
     await publishFixtureMedia(db, localFixtureStorage(root), packaged.directory, 'demo-series', 'en', 'demo-1');
 
     if (useCdn) {

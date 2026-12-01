@@ -27,6 +27,11 @@ test('Nest serves the fixture viewer lifecycle and scoped media, with admin rout
     await db.query(`INSERT INTO fixture_media_asset
       (source, title_id, locale, episode_id, checksum, storage_bucket, storage_prefix, available_at, is_active)
       VALUES ('fixture', 'demo-series', 'en', 'demo-1', $1, $2, $3, now(), true)`, [checksum, 'local:' + root, prefix]);
+    await db.query(`INSERT INTO episode_distribution_rights
+      (source, title_id, locale, episode_id, territory, revision, playback_allowed,
+       rehost_allowed, download_allowed, effective_from, effective_until, evidence_ref)
+      VALUES ('fixture', 'demo-series', 'en', 'demo-1', 'PK', 'rights-v1', true,
+       true, true, now() - interval '1 day', now() + interval '1 day', 'nest-test')`);
     app = await createCatalogApp(db, {
       env: { ENABLE_FIXTURE_DEMO: '1', MEDIA_SIGNING_KEY: 'fixture-signing-key-'.repeat(3), FIXTURE_MEDIA_DIR: root },
       deliver: (...message) => { messages.push(message); },
