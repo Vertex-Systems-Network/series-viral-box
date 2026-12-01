@@ -10,7 +10,7 @@ Claimed in draft [PR #26](https://github.com/Vertex-Systems-Network/series-viral
 
 **Verification:** `pnpm install --frozen-lockfile`, `pnpm test` (41 passed), `pnpm api:check`, `pnpm adapters:check`, `pnpm --filter @series-viral-box/web build`, `node --test scripts/platform-parity.test.mjs` (run after the build), and `git diff --check` passed. The new PGlite/FFmpeg integration test covers partial upload/retry, old-version grants, atomic replacement, duplicate job, and lost COMMIT response reconciliation. P3 CI is pending on PR #26.
 
-**Next:** Maintainer review and merge of PR #26, stacked on P2-02 PR #25. Catalog sync CI #141 and Media playback CI #101 passed on the current implementation tree. After P3-01 merges, P3-02 becomes dependency-ready. P2-02 is merged in PR #25.
+**Next:** Maintainer review and merge of PR #26 against main; P2-02 is already merged in PR #25. Catalog sync CI #141 and Media playback CI #101 passed on the current implementation tree. After P3-01 merges, P3-02 becomes dependency-ready. P2-02 is merged in PR #25.
 
 ## Verified checkpoints
 
