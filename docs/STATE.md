@@ -12,7 +12,7 @@ Merged in [PR #27](https://github.com/Vertex-Systems-Network/series-viral-box/pu
 
 ## In progress: P4-01
 
-Claimed in draft [PR #29](https://github.com/Vertex-Systems-Network/series-viral-box/pull/29), branch `codex/p4-01-design-coverage-audit`, from main `e348234`.
+Static coverage audit tracked in [PR #29](https://github.com/Vertex-Systems-Network/series-viral-box/pull/29), branch `codex/p4-01-design-coverage-audit`, from main `e348234`.
 
 **Scope:** Audit the checked-in AUD-07 v0.1 schema against P4-01 screen/state, responsive, localization and accessibility acceptance. The live Figma plugin bridge currently returns HTTP 404, so this pass records static coverage only; no visual review or design acceptance is claimed.
 
