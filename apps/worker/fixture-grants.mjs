@@ -11,10 +11,14 @@ export async function resolveFixtureGrant(db, signer, { titleId, locale, episode
     throw new Error('Invalid fixture episode identity');
   }
   const { rows: [asset] } = await db.query(
-    `SELECT storage_bucket, storage_prefix FROM fixture_media_asset
-     WHERE source = 'fixture' AND title_id = $1 AND locale = $2 AND episode_id = $3
-       AND available_at IS NOT NULL AND storage_bucket IS NOT NULL AND storage_prefix IS NOT NULL
-     ORDER BY available_at DESC, checksum DESC LIMIT 1`,
+    `SELECT asset.storage_bucket, asset.storage_prefix FROM fixture_media_asset asset
+     JOIN catalog_title title ON (title.source, title.upstream_id, title.locale) =
+       (asset.source, asset.title_id, asset.locale) AND title.is_available
+     JOIN catalog_episode episode ON (episode.source, episode.title_id, episode.locale, episode.upstream_id) =
+       (asset.source, asset.title_id, asset.locale, asset.episode_id) AND episode.is_available
+     WHERE asset.source = 'fixture' AND asset.title_id = $1 AND asset.locale = $2 AND asset.episode_id = $3
+       AND asset.available_at IS NOT NULL AND asset.storage_bucket IS NOT NULL AND asset.storage_prefix IS NOT NULL
+     ORDER BY asset.available_at DESC, asset.checksum DESC LIMIT 1`,
     [titleId, locale, episodeId],
   );
   if (!asset) return null;

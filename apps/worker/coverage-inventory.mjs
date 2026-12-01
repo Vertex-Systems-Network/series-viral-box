@@ -4,7 +4,9 @@ export async function exportCatalogInventory(db) {
   const { rows } = await db.query(
     `SELECT t.source, t.upstream_id AS "titleId", t.locale, e.upstream_id AS "episodeId"
        FROM catalog_title t
-       LEFT JOIN catalog_episode e ON (e.source, e.title_id, e.locale) = (t.source, t.upstream_id, t.locale)
+       LEFT JOIN catalog_episode e ON e.is_available
+         AND (e.source, e.title_id, e.locale) = (t.source, t.upstream_id, t.locale)
+      WHERE t.is_available
       ORDER BY t.source, t.locale, t.upstream_id, e.upstream_id`,
   );
   const grouped = new Map();

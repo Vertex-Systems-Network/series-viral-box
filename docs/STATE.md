@@ -1,6 +1,6 @@
 # Current project handoff
 
-Baseline is `main` at [`7307e79`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/7307e79cf3faf2b7df6b9c963971a2329d1e83c2), which merged P1-01. Use [BACKLOG.md](BACKLOG.md) for task status, [AUDIT.md](AUDIT.md) for acceptance gaps, and [PLAN.md](PLAN.md) for architecture. Figma/design remains outside this implementation loop.
+Baseline is `main` at [`5e39a65`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/5e39a65ad2dbb30d861a5c705c038a99045cdb87), which merged P1-02. Use [BACKLOG.md](BACKLOG.md) for task status, [AUDIT.md](AUDIT.md) for acceptance gaps, and [PLAN.md](PLAN.md) for architecture. Figma/design remains outside this implementation loop.
 
 | Area | Verified checkpoint |
 | --- | --- |
@@ -8,14 +8,15 @@ Baseline is `main` at [`7307e79`](https://github.com/Vertex-Systems-Network/seri
 | Viewer and media | NestJS viewer and Next.js same-origin transport; Chromium recovery, progress and fixture playback; native loopback login and signed HLS/MP4 decode. [Viewer CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43667278081) · [Native media CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43669682055) |
 | Expo | Android and iOS JavaScript exports pass. Device playback, interruption and download verification still need an emulator or device. [Expo CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43671664477) |
 | Providers | Fixture sync is verified. Live candidate `reelfren/anamana` remains blocked on authoritative inventory, documented limits, approved media and distribution rights. [Registry CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43672424811) |
+| Catalog contract | P1-02 is merged in [PR #23](https://github.com/Vertex-Systems-Network/series-viral-box/pull/23): OpenAPI 3.1, generated browser/native clients, stable filter-bound cursors, canonical title detail route and contract drift CI. |
 
-## Active task: P1-02
+## Review: P2-01
 
-Claimed in draft [PR #23](https://github.com/Vertex-Systems-Network/series-viral-box/pull/23), branch `codex/p1-02-catalog-api-contract`. The PR adds the OpenAPI 3.1 catalog contract, a reproducible browser/native client generator, canonical `GET /v1/titles/{id}` detail route with the old fixture route preserved, and filter-bound cursors. It adds contract drift checking to Catalog sync CI.
+[PR #24](https://github.com/Vertex-Systems-Network/series-viral-box/pull/24) is ready for review on branch `codex/p2-01-fixture-sync-semantics`. It adds migration `007-catalog-snapshot-reconciliation.sql`, an immutable content-digest fixture adapter, a documented snapshot/incremental page contract, snapshot staging and terminal reconciliation, explicit title/episode tombstones, and soft availability filtering for catalog, coverage and new fixture grants. Partial scans never remove absent entries; snapshot removal happens only with its terminal checkpoint transaction. The branch now includes P1-02 from main, with both API contract and adapter links retained in README.
 
-**Verification:** `pnpm install --frozen-lockfile`, `pnpm api:check`, `pnpm test` (28 passed), `pnpm --filter @series-viral-box/web build`, and `node --test scripts/platform-parity.test.mjs` passed locally. Expo fixture, Catalog sync and Media playback CI all passed on `69caf1a`. A final same-origin detail proxy assertion was added to the parity test and passes locally; its CI run is pending.
+**Verification:** On the integrated branch, `pnpm install --frozen-lockfile`, `pnpm test` (33 passed), `pnpm api:check`, `pnpm --filter @series-viral-box/web build`, and `node --test scripts/platform-parity.test.mjs` passed. [Catalog sync CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46652200421) and [Media playback CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46652200414) passed on merge commit `7af38b3`.
 
-**Next action:** Confirm CI on the final parity assertion, then mark PR #23 ready for review. P2-01 is independently ready after P1-01; take it after P1-02 is reviewed and merged.
+**Next action:** Await maintainer review and merge. P2-02 and P3-01 remain gated on P2-01 merging. Source data stays synthetic; live-source qualification remains blocked.
 
 ## Blocked external acceptance
 

@@ -4,6 +4,7 @@ Repository for a multi-provider streaming catalog and native app.
 
 - [AI agent instructions](AGENTS.md)
 - [Catalog REST contract](apps/api/openapi/catalog-v1.json)
+- [Catalog adapter contract](docs/ADAPTERS.md)
 - [Current state and handoff](docs/STATE.md)
 - [Baseline audit](docs/AUDIT.md)
 - [Detailed implementation plan](docs/IMPLEMENTATION-PLAN.md)
@@ -22,7 +23,7 @@ pnpm test
 DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/catalog pnpm run sync:fixture
 ```
 
-The fixture command applies pending SQL migrations in `db/migrations` and upserts a fictional series and its episodes. A transaction and database advisory lock protect the migration ledger. Existing databases created by the legacy `db/catalog.sql` bootstrap are adopted in place. Keep applied migration files immutable and add new numbered SQL files for schema changes. Run it twice to verify replay. The local test suite uses embedded PostgreSQL. The Catalog sync workflow exercises the CLI against PostgreSQL 17.
+The fixture command applies pending SQL migrations in `db/migrations` and syncs a fictional authoritative snapshot of a series and its episodes. A transaction and database advisory lock protect the migration ledger. Existing databases created by the legacy `db/catalog.sql` bootstrap are adopted in place. Keep applied migration files immutable and add new numbered SQL files for schema changes. Run it twice to verify replay. The local test suite uses embedded PostgreSQL. The Catalog sync workflow exercises the CLI against PostgreSQL 17.
 
 The adapter contract is `{ source, fetchPage(cursor) }`. Each page returns `{ titles, nextCursor }`. A null cursor starts a scan and a null next cursor ends it. After a failed run, rerun the same source to resume from its last committed cursor. Run history lives in `catalog_sync_run` and checkpoints in `catalog_checkpoint`. A completed scan starts at the beginning on its next run.
 

@@ -4,12 +4,13 @@ import test from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { resolveFixtureGrant } from './fixture-grants.mjs';
 import { handleMediaSettings } from './media-settings.mjs';
+import { migrateCatalog } from './migrate-catalog.mjs';
 import { syncCatalog } from './sync.mjs';
 
 test('fixture grants resolve only published assets with bounded playback and download scopes', async () => {
   const db = new PGlite();
   try {
-    await db.exec(await readFile(new URL('../../db/catalog.sql', import.meta.url), 'utf8'));
+    await migrateCatalog(db);
     await syncCatalog(db, JSON.parse(await readFile(new URL('./fixture.json', import.meta.url))));
     const checks = [];
     const signer = { async sign(request) { checks.push(request); return 'https://example.test/media'; } };
@@ -54,6 +55,11 @@ test('fixture grants resolve only published assets with bounded playback and dow
     assert.equal(checks[2].cdnBaseUrl, null);
     assert.equal(checks[1].scope, 'object');
     assert.equal(checks[1].resource, 'fixtures/version/episode.mp4');
+    await db.query(
+      `UPDATE catalog_episode SET is_available = false
+       WHERE (source, title_id, locale, upstream_id) = ('fixture', 'demo-series', 'en', 'demo-1')`,
+    );
+    assert.equal(await issue('playback'), null, 'a removed episode cannot receive a new media grant');
   } finally {
     await db.close();
   }

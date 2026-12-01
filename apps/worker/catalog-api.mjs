@@ -35,7 +35,7 @@ export async function catalogResponse(db, url, method) {
   if (!['/v1/titles', '/v1/title', '/v1/providers'].includes(pathname) && !titlePath) return null;
   if (method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
   if (pathname === '/v1/providers') {
-    const { rows } = await db.query('SELECT DISTINCT source FROM catalog_title ORDER BY source');
+    const { rows } = await db.query('SELECT DISTINCT source FROM catalog_title WHERE is_available ORDER BY source');
     return Response.json({ providers: rows.map(row => row.source) });
   }
   let source;
@@ -59,8 +59,10 @@ export async function catalogResponse(db, url, method) {
       `SELECT ${columns}, (SELECT coalesce(json_agg(
          json_build_object('id', e.upstream_id, 'number', e.episode_number, 'name', e.name)
          ORDER BY e.episode_number, e.upstream_id), '[]'::json)
-         FROM catalog_episode e WHERE (e.source, e.title_id, e.locale) = (t.source, t.upstream_id, t.locale)
-       ) AS episodes FROM catalog_title t WHERE (source, upstream_id, locale) = ($1, $2, $3)`,
+         FROM catalog_episode e WHERE e.is_available
+           AND (e.source, e.title_id, e.locale) = (t.source, t.upstream_id, t.locale)
+       ) AS episodes FROM catalog_title t
+       WHERE t.is_available AND (source, upstream_id, locale) = ($1, $2, $3)`,
       [source, id, locale],
     );
     return title ? Response.json(title) : Response.json({ error: 'title_not_found' }, { status: 404 });
@@ -80,7 +82,7 @@ export async function catalogResponse(db, url, method) {
 
   const { rows } = await db.query(
     `SELECT ${columns} FROM catalog_title
-     WHERE ($1::text IS NULL OR source = $1) AND ($2::text IS NULL OR locale = $2)
+     WHERE is_available AND ($1::text IS NULL OR source = $1) AND ($2::text IS NULL OR locale = $2)
        AND ($3::text IS NULL OR (source, upstream_id, locale) > ($3, $4::text, $5::text))
      ORDER BY source, upstream_id, locale LIMIT $6`,
     [source, locale, ...(cursor ?? [null, null, null]), limit + 1],

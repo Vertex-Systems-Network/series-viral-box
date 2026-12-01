@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { buildCoverage } from '../../scripts/catalog-coverage.mjs';
 import { exportCatalogInventory } from './coverage-inventory.mjs';
+import { migrateCatalog } from './migrate-catalog.mjs';
 
 const source = 'fixture-provider/catalog';
 const directory = 'directory/guide';
@@ -45,11 +45,12 @@ test('requires authoritative evidence and leaves legacy inventories partial', ()
 test('exports title-only database records without inferring media coverage', async () => {
   const db = new PGlite();
   try {
-    await db.exec(await readFile(new URL('../../db/catalog.sql', import.meta.url), 'utf8'));
-    await db.query(`INSERT INTO catalog_title VALUES
+    await migrateCatalog(db);
+    await db.query(`INSERT INTO catalog_title (source, upstream_id, locale, name, synopsis) VALUES
       ($1, 'series-1', 'en', 'Series', ''), ($1, 'series-1', 'fr', 'Série', ''),
       ($2, 'directory', 'en', 'Directory', '')`, [source, directory]);
-    await db.query(`INSERT INTO catalog_episode VALUES ($1, 'series-1', 'en', 'episode-1', 1, 'Episode')`, [source]);
+    await db.query(`INSERT INTO catalog_episode (source, title_id, locale, upstream_id, episode_number, name)
+      VALUES ($1, 'series-1', 'en', 'episode-1', 1, 'Episode')`, [source]);
     assert.deepEqual(await exportCatalogInventory(db), snapshot(
       { source, locale: 'en', titles: [title], episodes: [episode] },
       { source, locale: 'fr', titles: [title], episodes: [] },
