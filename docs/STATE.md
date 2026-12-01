@@ -1,16 +1,16 @@
 # Current project handoff
 
-Baseline is `main` at [`2057d7f`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/2057d7f27f082f455d217e3a25aa99208cb322a7), including merged P3-01 (#26), P2-02 (#25), P2-01 (#24), P1-02 (#23), and P2-01 rights foundation (#21). Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. Figma/design and AI scheduling remain outside this implementation loop.
+Baseline is `main` at [`708bae3`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/708bae3f40efa173064a532e0b23a2b3a842aa18), which includes merged P2-02. P1-02 is merged in PR #23, P2-01 in PR #24, and P2-02 in PR #25. Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. Figma/design and AI scheduling remain outside this implementation loop.
 
-## In progress: P3-02
+## Review: P3-01
 
-Claimed in draft [PR #27](https://github.com/Vertex-Systems-Network/series-viral-box/pull/27), branch `codex/p3-02-playback-download-grants`, from main `2057d7f`.
+Claimed in draft [PR #26](https://github.com/Vertex-Systems-Network/series-viral-box/pull/26), branch `codex/p3-01-ingest-storage-pipeline`, from main `67b5422`. P2-02 is merged in [PR #25](https://github.com/Vertex-Systems-Network/series-viral-box/pull/25).
 
-**Scope:** Enforce episode-specific active distribution rights for playback and download URL grants. Keep grants bounded by both five-minute maximum and rights expiry; deny unavailable titles/episodes, inactive or failed replacement assets, and missing/expired/territory-mismatched rights. Use authenticated session identity at route boundary and retain fixture-only transport.
+**Scope:** Recoverable fixture ingest and object storage publication only. Added migration `009-media-ingest-lifecycle.sql` with durable per-version attempt state and a single active asset pointer. Package validation checks MP4 checksum, duration and video stream plus HLS playlist and segment files. Uploads are staged at a persisted prefix, verified by byte length, then activated in one transaction. A failed replacement leaves the prior version active; retries resume the same prefix; ambiguous commit replies reconcile against the active pointer. Added `pnpm media:ingest:fixture` and documented local/S3-compatible setup. No external provider content or production rights assumptions.
 
-**Verification:** Pending implementation and CI. Rights and asset version checks are contract-sensitive; review query scoping, SQL rights selection, signed URL lifetime, and replacement-failure behavior separately.
+**Verification:** `pnpm install --frozen-lockfile`, `pnpm test` (41 passed), `pnpm api:check`, `pnpm adapters:check`, `pnpm --filter @series-viral-box/web build`, `node --test scripts/platform-parity.test.mjs` (run after the build), and `git diff --check` passed. The new PGlite/FFmpeg integration test covers partial upload/retry, old-version grants, atomic replacement, duplicate job, and lost COMMIT response reconciliation. P3 CI is pending on PR #26.
 
-**Next:** Complete implementation and regression cases for allowed/denied permissions, territory/window expiry, removed titles, inactive assets and replacement fallback. Run full worker tests and relevant API/web/adapter checks; inspect PR CI before requesting review.
+**Next:** Maintainer review and merge of PR #26 against main; P2-02 is already merged in PR #25. Catalog sync CI #141 and Media playback CI #101 passed on the current implementation tree. After P3-01 merges, P3-02 becomes dependency-ready. P2-02 is merged in PR #25.
 
 ## Verified checkpoints
 

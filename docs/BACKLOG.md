@@ -10,8 +10,8 @@ This table is the source of truth for task status. GitHub issues can mirror task
 | P1-02 | Done | P1-01 | Implement catalog REST API and generated clients. Verify cursor pagination, provider filters and contract generation. Merged in PR #23; local checks and Catalog sync, Media playback and Expo fixture CI passed. |
 | P2-01 | Done | P1-01 | Build adapter interface and fixture backfill/incremental sync. Verify transaction, checkpoint recovery and deletion handling. Merged in PR #24. |
 | P2-02 | Done | P2-01 | Add source health, admin resync, contract drift detection, rate-limit retries and incomplete-run protection. Merged in PR #25; 40 local tests and Catalog sync/Media playback CI passed. |
-| P3-01 | Done | P2-01 | Build on verified fixture packaging command with a recoverable ingest worker and storage pipeline. Verify HLS + MP4 output, atomic publish and idempotent retries. Merged in PR #26; 41 local tests, Catalog sync CI #141 and Media playback CI #101 passed. |
-| P3-02 | In progress | P3-01, P1-02 | Implement playback and download grants. Verify permissions, expiration, removed titles and a failed replacement. Claimed in draft PR #27. |
+| P3-01 | In review | P2-01 | Build on verified fixture packaging command with a recoverable ingest worker and storage pipeline. Verify HLS + MP4 output, atomic publish and idempotent retries. PR #26; 41 local tests, Catalog sync CI #141 and Media playback CI #101 passed. |
+| P3-02 | Planned | P3-01, P1-02 | Implement playback and download grants. Verify permissions, expiration, removed titles and a failed replacement. |
 | P4-01 | Planned | Planning PR merged | Design track owns the responsive web, mobile and admin spec and visual QA. Outside the current implementation loop. |
 | P4-02 | Planned | P4-01, P1-02 | Implement web catalog, detail and search against shared API. Verify responsive layouts and keyboard navigation. |
 | P4-03 | Planned | P4-02, P3-02 | Implement web player/download and admin sync/asset pages. Verify complete fixture flow and failure states. |
