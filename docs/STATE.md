@@ -1,24 +1,17 @@
 # Current project handoff
 
-Baseline is [main at `d5e0dd9`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/d5e0dd9e296d5db84954d2803a17b21309f621c2). Use [BACKLOG.md](BACKLOG.md) for task status, [AUDIT.md](AUDIT.md) for acceptance gaps, and [PLAN.md](PLAN.md) for architecture. Review open PRs before starting work.
+Baseline is `main` at [`7307e79`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/7307e79cf3faf2b7df6b9c963971a2329d1e83c2), which merged P1-01. Use [BACKLOG.md](BACKLOG.md) for task status, [AUDIT.md](AUDIT.md) for acceptance gaps, and [PLAN.md](PLAN.md) for architecture. Figma/design remains outside this implementation loop.
 
-| Area | Verified checkpoint |
-| --- | --- |
-| Workspace | Local PostgreSQL, Redis and private S3 round trips, then a frozen pnpm clean install. [Infrastructure CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43671942781) · [pnpm CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43672246272) |
-| Viewer and media | NestJS viewer and Next.js same-origin transport. Chromium covers recovery, progress and fixture playback. Native loopback login and signed HLS/MP4 decode passed CI. [Viewer CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43667278081) · [Native media CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43669682055) |
-| Expo | Android and iOS JavaScript exports pass. Device playback, interruption and download verification require an emulator or device. [Expo CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43671664477) |
-| Providers | Fixture sync is verified. The selected live candidate `reelfren/anamana` is blocked on authoritative inventory, documented limits, approved media and distribution rights. [Registry CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43672424811) |
+## Review: P1-02
 
-## Resume
+[PR #23](https://github.com/Vertex-Systems-Network/series-viral-box/pull/23) is ready for review. It adds the OpenAPI catalog contract, generated web/native clients, stable filter-bound cursors, and canonical title detail routing with a compatibility alias. Local install, generated-contract check, all 28 worker tests, web build and Next/Nest parity pass. Catalog sync, Media playback and Expo fixture CI all pass.
 
-**Active task:** P1-01 is claimed in [draft PR #21](https://github.com/Vertex-Systems-Network/series-viral-box/pull/21). Continue on `codex/p1-01-episode-rights`. Add the next SQL migration for episode distribution rights and test provider identity, locale isolation and window expiry with synthetic data. Run `pnpm install --frozen-lockfile`, `pnpm test`, and verify Catalog sync CI. Preserve previously applied migrations. The latest local worktree operation was blocked by a tool approval usage limit, so implementation and verification of this task are pending.
+## Active task: P2-01
 
-After P1-01 merges, check the backlog for P1-02 API contract generation and P2-01 sync semantics. The Figma/design track is outside the current implementation loop. Live release and actual device validation stay open until their external dependencies are available.
+Claimed in draft [PR #24](https://github.com/Vertex-Systems-Network/series-viral-box/pull/24), branch `codex/p2-01-fixture-sync-semantics`. The existing adapter and checkpoint worker cover basic fixture sync and failure recovery. Complete the P2-01 acceptance by specifying/reinforcing backfill and incremental adapter semantics, safe deletion handling, transaction boundaries and checkpoint recovery using fixture-only data.
 
-## 2026-12-01 continuation checkpoint
+**Next action:** Inspect adapter and sync contracts against the acceptance criteria, then implement the missing semantics and tests. Keep source data synthetic; live-source qualification remains blocked.
 
-**P1-01:** Implemented on `codex/p1-01-episode-rights`, claimed by [draft PR #21](https://github.com/Vertex-Systems-Network/series-viral-box/pull/21). Added migration `006-episode-distribution-rights.sql` with source/title/locale/episode identity, territory, independent playback/rehosting/download permissions, revision and evidence reference, and a half-open effective window. Added deterministic PGlite assertions for source and locale isolation, duplicate revision rejection, missing episode rejection, invalid windows, and expiry at the exclusive end boundary. Existing migrations remain unchanged.
+## Blocked external acceptance
 
-**Verification:** `pnpm install --frozen-lockfile` passed with pnpm 11.25.0. `pnpm test` passed: 28 tests, 0 failures. [Catalog sync CI passed](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46625263917). [Media playback CI passed](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46625263509).
-
-**Next action:** Await maintainer review and merge. Then select P1-02 contract generation or P2-01 sync semantics per BACKLOG.md. Both depend on this merge. Device acceptance and P0-02 live-source qualification remain externally blocked.
+P0-02 live-source qualification needs authoritative inventory, documented provider limits, approved media and distribution-rights evidence. Actual Android/iOS device acceptance still needs an emulator or device. Do not infer live rights or publish from fixture evidence.
