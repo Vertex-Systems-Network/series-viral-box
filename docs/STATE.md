@@ -22,3 +22,12 @@ After P1-01 merges, check the backlog for P1-02 API contract generation and P2-0
 **Verification:** `pnpm install --frozen-lockfile` passed with pnpm 11.25.0. `pnpm test` passed: 28 tests, 0 failures. [Catalog sync CI passed](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46625263917). [Media playback CI passed](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46625263509).
 
 **Next action:** Await maintainer review and merge. Then select P1-02 contract generation or P2-01 sync semantics per BACKLOG.md. Both depend on this merge. Device acceptance and P0-02 live-source qualification remain externally blocked.
+
+
+## 2026-12-01 continuation checkpoint
+
+**P1-01:** Merged in [PR #21](https://github.com/Vertex-Systems-Network/series-viral-box/pull/21) at `7307e79`. The episode rights migration and PGlite coverage passed `pnpm test` (28 tests) and Catalog sync plus Media playback CI.
+
+**P1-02:** Claimed in draft [PR #23](https://github.com/Vertex-Systems-Network/series-viral-box/pull/23), branch `codex/p1-02-catalog-api-contract`. Implement the catalog REST contract and generated clients, with stable cursor pagination, provider filtering, drift checks and contract tests. Next: inspect the existing API and web/native clients; preserve compatibility while defining the versioned contract.
+
+**Blocked tracks:** P0-02 live-source qualification still needs authoritative inventory, provider limits, approved media and distribution rights. Device acceptance still requires Android/iOS runtime hardware.
