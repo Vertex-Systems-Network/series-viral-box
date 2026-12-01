@@ -33,7 +33,7 @@ test('Nest preserves fixture API responses and Next renders the catalog journey'
     const origin = await api.getUrl();
     const first = await (await fetch(origin + '/v1/titles?limit=1')).json();
     assert.ok(first.nextCursor);
-    const title = '/v1/title?source=fixture&locale=en&id=demo-series';
+    const title = '/v1/titles/demo-series?source=fixture&locale=en';
     const cases = [
       ['GET', '/v1/providers'], ['GET', '/v1/titles?source=fixture&locale=en&limit=1'],
       ['GET', '/v1/titles?limit=1&cursor=' + first.nextCursor], ['GET', '/v1/titles?cursor=invalid'],
@@ -62,7 +62,7 @@ test('Nest preserves fixture API responses and Next renders the catalog journey'
     assert.match(catalogHtml, /Series catalog/);
     assert.match(catalogHtml, /Second Series/);
     assert.match(catalogHtml, /\/title\?source=fixture&amp;id=demo-series&amp;locale=en/);
-    const details = await fetch(site + title.slice(3));
+    const details = await fetch(site + '/title?source=fixture&locale=en&id=demo-series');
     assert.equal(details.status, 200);
     assert.match(await details.text(), /First Cut/);
     assert.match(await (await fetch(site + '/?locale=unknown')).text(), /No series match/);

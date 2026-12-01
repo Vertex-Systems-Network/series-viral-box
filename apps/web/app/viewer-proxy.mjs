@@ -2,7 +2,7 @@ import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { Readable } from 'node:stream';
 
-const viewerPaths = /^\/v1\/(?:account\/(?:session|login|register|logout|forgot-password|reset-password|request-verification|verify-email|change-password|revoke-other-sessions)|me\/(?:bookmarks|progress)|oauth\/(?:providers|(?:google|apple)\/(?:start|link|callback))|fixture-playback|providers|titles|title)$/;
+const viewerPaths = /^\/v1\/(?:account\/(?:session|login|register|logout|forgot-password|reset-password|request-verification|verify-email|change-password|revoke-other-sessions)|me\/(?:bookmarks|progress)|oauth\/(?:providers|(?:google|apple)\/(?:start|link|callback))|fixture-playback|providers|titles(?:\/[^/]+)?|title)$/;
 const fixturePages = /^\/(?:catalog(?:\/(?:style\.css|page\.mjs))?|fixture-watch(?:\/(?:hls\.js|player\.mjs|blob-playback\.mjs))?)$/;
 const mediaPath = /^\/fixture-media\/[a-zA-Z0-9./-]+$/;
 const requestHeaders = ['origin', 'cookie', 'content-type', 'range'];

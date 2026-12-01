@@ -36,6 +36,8 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
 
+  apps/catalog-client: {}
+
   apps/web:
     dependencies:
       next:

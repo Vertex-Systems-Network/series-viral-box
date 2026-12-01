@@ -1,0 +1,9 @@
+{
+  "name": "@series-viral-box/catalog-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./catalog-client.generated.mjs",
+    "./types": "./catalog-client.generated.d.ts"
+  }
+}

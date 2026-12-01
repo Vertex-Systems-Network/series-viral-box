@@ -8,7 +8,7 @@ This table is the source of truth for task status. GitHub issues can mirror task
 | P0-02 | Blocked | Planning PR merged | Register all supplied ReelFren and DramaFren variants with audit status. Select fixture source and track one live source with inventory, rate limits, media and rights evidence. Fixture work can proceed independently. |
 | P1-01 | Done | P0-01 | Add episode-scoped distribution rights migration and deterministic tests for provider identity, locale variants, territory and expiry. Merged in PR #21 with passing local and CI checks. |
 | P1-02 | In progress | P1-01 | Implement catalog REST API and generated clients. Verify cursor pagination, provider filters and contract generation. Claimed in draft PR #23. |
-| P2-01 | Planned | P1-01 | Build adapter interface and fixture backfill/incremental sync. Verify transaction, checkpoint recovery and deletion handling. |
+| P2-01 | Ready | P1-01 | Build adapter interface and fixture backfill/incremental sync. Verify transaction, checkpoint recovery and deletion handling. |
 | P2-02 | Planned | P2-01 | Add source health, admin resync, contract drift detection, rate-limit retries and incomplete-run protection. |
 | P3-01 | Planned | P2-01 | Build on the verified local fixture packaging command to add ingest worker and storage pipeline. Verify HLS + MP4 output, atomic publish and idempotent retries. |
 | P3-02 | Planned | P3-01, P1-02 | Implement playback and download grants. Verify permissions, expiration, removed titles and a failed replacement. |

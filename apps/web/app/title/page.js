@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function TitlePage({ searchParams }) {
   const { source, id, locale } = await searchParams;
-  const result = await readCatalog('title', { source, id, locale }).catch(() => null);
+  const result = await readCatalog('title', { source, id, locale });
   if (result?.status === 404 || result?.status === 400) notFound();
   if (result?.status !== 200) return <p role="status">The series is temporarily unavailable.</p>;
   const title = result.data;

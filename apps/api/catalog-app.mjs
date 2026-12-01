@@ -19,7 +19,7 @@ export async function createCatalogApp(db, options = {}) {
   }
   Req()(CatalogController.prototype, 'handle', 0);
   Res()(CatalogController.prototype, 'handle', 1);
-  All(['providers', 'titles', 'title'])(CatalogController.prototype, 'handle',
+  All(['providers', 'titles', 'title', 'titles/:id'])(CatalogController.prototype, 'handle',
     Object.getOwnPropertyDescriptor(CatalogController.prototype, 'handle'));
   Controller('v1')(CatalogController);
 
