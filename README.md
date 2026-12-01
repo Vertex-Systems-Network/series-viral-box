@@ -3,6 +3,7 @@
 Repository for a multi-provider streaming catalog and native app.
 
 - [AI agent instructions](AGENTS.md)
+- [Catalog REST contract](apps/api/openapi/catalog-v1.json)
 - [Catalog adapter contract](docs/ADAPTERS.md)
 - [Current state and handoff](docs/STATE.md)
 - [Baseline audit](docs/AUDIT.md)
@@ -36,7 +37,9 @@ Start `node apps/worker/media-admin.mjs` with DATABASE_URL and MEDIA_ADMIN_TOKEN
 
 - `GET /v1/providers` lists source keys present in the database.
 - `GET /v1/titles?source=fixture&locale=en&limit=20` lists titles. Pass the returned nextCursor with the same filters to continue.
-- `GET /v1/title?source=fixture&locale=en&id=demo-series` returns a title and its episodes.
+- `GET /v1/titles/demo-series?source=fixture&locale=en` returns a title and its episodes. The older `GET /v1/title?source=fixture&locale=en&id=demo-series` route remains available for fixture clients.
+
+The catalog API contract is OpenAPI 3.1 at `apps/api/openapi/catalog-v1.json`. Browser and native clients are generated from its operations and schemas. After changing the contract, run `pnpm api:generate`; `pnpm api:check` verifies generated files are current. List cursors are opaque and must be sent with the same `source` and `locale` filters that produced them.
 
 Open `/catalog` on the loopback service to browse providers, filter by locale, page through titles, and view episode lists.
 
@@ -54,7 +57,7 @@ For a same-origin fixture, set `VIEWER_PUBLIC_ORIGIN=http://127.0.0.1:3000` on N
 
 ## Native fixture API contract
 
-`apps/mobile/catalog-client.mjs` provides catalog browsing, opaque cursors, title identity, episode progress, and separately scoped fixture media grants. The HTTP parity tests inject a session-aware transport to exercise protected calls. A native production session transport and actual device playback/download are separate milestones. Keep signed media URLs out of logs and persist viewing progress by source, title, locale and episode.
+`apps/catalog-client` provides the generated catalog browsing client used by web and native code. `apps/mobile/catalog-client.mjs` adds episode progress and separately scoped fixture media grants. The HTTP parity tests inject a session-aware transport to exercise protected calls. A native production session transport and actual device playback/download are separate milestones. Keep signed media URLs out of logs and persist viewing progress by source, title, locale and episode.
 
 
 The NestJS fixture can issue a native session directly on loopback when both `ENABLE_NATIVE_FIXTURE=1` and `ENABLE_FIXTURE_DEMO=1` are set. Use `createNativeFixtureClient` in `apps/mobile/native-fixture-client.mjs`. Its token stays in memory, expires after one hour, and is revoked on logout. The server stores a domain-separated token hash so browser and native session credentials are isolated. The Next.js public viewer proxy excludes these paths.
