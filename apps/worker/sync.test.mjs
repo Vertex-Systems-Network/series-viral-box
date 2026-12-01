@@ -106,6 +106,7 @@ test('recovers an interrupted run and advances its watermark only on completion'
     }), /feed unavailable/);
     assert.equal((await health()).status, 'failed');
     assert.equal((await health()).resume_cursor, 'delta-2');
+    assert.equal((await health()).failure_code, 'sync_failed');
     assert.deepEqual((await health()).last_success_at, lastSuccess);
     assert.equal((await db.query("SELECT * FROM catalog_sync_run WHERE status = 'failed'")).rows.length, 2);
 
@@ -116,11 +117,46 @@ test('recovers an interrupted run and advances its watermark only on completion'
     });
     assert.equal((await health()).status, 'succeeded');
     assert.equal((await health()).resume_cursor, null);
+    assert.equal((await health()).watermark, 'version-2');
+    assert.equal((await health()).failure_code, null);
     await run(async (cursor, options) => {
       assert.equal(cursor, null);
       assert.equal(options.watermark, 'version-2');
       return { titles: [], nextCursor: null };
     });
+  } finally {
+    await db.close();
+  }
+});
+
+test('runSync retries transient pages and stores only normalized terminal failure codes', async () => {
+  const db = new PGlite();
+  try {
+    await migrateCatalog(db);
+    const delays = [];
+    let calls = 0;
+    await runSync(db, {
+      source: 'retry-fixture',
+      async fetchPage() {
+        calls += 1;
+        if (calls === 1) throw Object.assign(new Error('private upstream response'), {
+          status: 429, headers: new Headers({ 'Retry-After': '0.2' }),
+        });
+        return { titles: [], nextCursor: null, watermark: 'retry-v1' };
+      },
+    }, { retry: { maxAttempts: 3, maxDelayMs: 100, sleep: async ms => delays.push(ms) } });
+    assert.equal(calls, 2);
+    assert.deepEqual(delays, [100]);
+
+    await assert.rejects(runSync(db, {
+      source: 'retry-fixture',
+      async fetchPage() { throw Object.assign(new Error('private contract body'), { status: 400 }); },
+    }, { retry: { sleep: async () => assert.fail('contract errors are never retried') } }), /private contract body/);
+    const { rows } = await db.query(
+      'SELECT status, failure_code, watermark, resume_cursor FROM catalog_source_health WHERE source = $1', ['retry-fixture'],
+    );
+    assert.deepEqual(rows, [{ status: 'failed', failure_code: 'upstream_http_400', watermark: 'retry-v1', resume_cursor: null }]);
+    assert.equal(JSON.stringify(rows).includes('private'), false);
   } finally {
     await db.close();
   }

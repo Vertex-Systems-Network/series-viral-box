@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { sourceTransaction, writeCatalog } from './sync.mjs';
+import { fetchPageWithRetry, syncFailureCode } from './retry-policy.mjs';
 
 async function getCheckpoint(db, source) {
   const { rows } = await db.query(
@@ -10,7 +11,7 @@ async function getCheckpoint(db, source) {
 
 const requiredIdentityPart = value => typeof value === 'string' && value.trim() === value && value.length > 0 && value.length <= 512;
 
-function validatePage(page, checkpoint) {
+export function validateAdapterPage(page, checkpoint) {
   if (!page || !Array.isArray(page.titles) ||
       !(page.nextCursor === null || (typeof page.nextCursor === 'string' && page.nextCursor.trim() && page.nextCursor.length <= 4096))) {
     throw new Error('Invalid adapter page');
@@ -130,7 +131,7 @@ async function reconcileSnapshot(db, source, snapshotId) {
 
 // Fetch outside the transaction. The revision check prevents stale concurrent
 // responses from overwriting a newer committed page.
-export async function runSync(db, adapter) {
+export async function runSync(db, adapter, options = {}) {
   const { source } = adapter;
   if (typeof source !== 'string' || source.trim() !== source || !source || source.length > 512) {
     throw new Error('Invalid adapter source');
@@ -145,16 +146,16 @@ export async function runSync(db, adapter) {
   try {
     // A previous worker can leave a running row if its connection drops.
     await db.query(
-      "UPDATE catalog_sync_run SET status = 'failed', finished_at = now() WHERE source = $1 AND status = 'running'",
+      "UPDATE catalog_sync_run SET status = 'failed', finished_at = now(), failure_code = 'worker_interrupted' WHERE source = $1 AND status = 'running'",
       [source],
     );
-    return await runPages(db, adapter, source);
+    return await runPages(db, adapter, source, options.retry);
   } finally {
     await db.query('SELECT pg_advisory_unlock(84132, hashtext($1))', [source]);
   }
 }
 
-async function runPages(db, adapter, source) {
+async function runPages(db, adapter, source, retryOptions) {
   const id = randomUUID();
   await db.query('INSERT INTO catalog_sync_run (id, source, status) VALUES ($1, $2, $3)',
     [id, source, 'running']);
@@ -163,10 +164,10 @@ async function runPages(db, adapter, source) {
     const seen = new Set([checkpoint.cursor]);
     let pages = 0;
     while (pages < 1000) {
-      const page = await adapter.fetchPage(checkpoint.cursor,
-        { watermark: checkpoint.watermark, snapshotId: checkpoint.snapshot_id });
+      const page = await fetchPageWithRetry(adapter.fetchPage.bind(adapter), checkpoint.cursor,
+        { watermark: checkpoint.watermark, snapshotId: checkpoint.snapshot_id }, retryOptions);
       const { titles, nextCursor, watermark, snapshotId, snapshotComplete } = page ?? {};
-      const { removedTitles, removedEpisodes, hasSnapshot } = validatePage(page, checkpoint);
+      const { removedTitles, removedEpisodes, hasSnapshot } = validateAdapterPage(page, checkpoint);
       if (nextCursor !== null &&
           (typeof nextCursor !== 'string' || !nextCursor || seen.has(nextCursor))) {
         throw new Error('Invalid or repeated pagination cursor');
@@ -194,7 +195,8 @@ async function runPages(db, adapter, source) {
         await db.query(
           `UPDATE catalog_sync_run SET pages = pages + 1,
              status = CASE WHEN $2 THEN 'succeeded' ELSE status END,
-             finished_at = CASE WHEN $2 THEN now() ELSE finished_at END
+             finished_at = CASE WHEN $2 THEN now() ELSE finished_at END,
+             failure_code = CASE WHEN $2 THEN NULL ELSE failure_code END
            WHERE id = $1`, [id, nextCursor === null],
         );
         return rows[0];
@@ -205,7 +207,10 @@ async function runPages(db, adapter, source) {
     }
     throw new Error('Catalog exceeded the page limit');
   } catch (error) {
-    await db.query("UPDATE catalog_sync_run SET status = 'failed', finished_at = now() WHERE id = $1", [id]);
+    await db.query(
+      "UPDATE catalog_sync_run SET status = 'failed', finished_at = now(), failure_code = $2 WHERE id = $1",
+      [id, syncFailureCode(error)],
+    );
     throw error;
   }
 }

@@ -25,7 +25,9 @@ DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/catalog pnpm run sync:fixtu
 
 The fixture command applies pending SQL migrations in `db/migrations` and syncs a fictional authoritative snapshot of a series and its episodes. A transaction and database advisory lock protect the migration ledger. Existing databases created by the legacy `db/catalog.sql` bootstrap are adopted in place. Keep applied migration files immutable and add new numbered SQL files for schema changes. Run it twice to verify replay. The local test suite uses embedded PostgreSQL. The Catalog sync workflow exercises the CLI against PostgreSQL 17.
 
-The adapter contract is `{ source, fetchPage(cursor) }`. Each page returns `{ titles, nextCursor }`. A null cursor starts a scan and a null next cursor ends it. After a failed run, rerun the same source to resume from its last committed cursor. Run history lives in `catalog_sync_run` and checkpoints in `catalog_checkpoint`. A completed scan starts at the beginning on its next run.
+The adapter contract is `{ source, fetchPage(cursor, checkpoint) }`; page fields and deletion semantics are documented in [ADAPTERS.md](docs/ADAPTERS.md). Failed runs resume from their last committed cursor and watermark. Transient 429/5xx responses use bounded retries; permanent and contract errors fail without advancing the checkpoint.
+
+The loopback media-admin service provides authenticated `GET /admin/catalog/health` and `POST /admin/catalog/resync?source=fixture` endpoints. Resync is restricted to configured adapters and records an audit event. The health view reports last success, latest run/failure and committed checkpoint details.
 
 Adapters receive `fetchPage(cursor, { watermark })`. A provider that supports incremental changes may return an opaque watermark on its final page. The checkpoint retains the previous watermark through partial runs. Use a dedicated database connection for `runSync`. A session lock prevents concurrent workers on separate connections for the same source. On its next run, the worker marks abandoned runs failed and resumes the committed checkpoint.
 

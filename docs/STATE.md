@@ -1,23 +1,26 @@
 # Current project handoff
 
-Baseline is `main` at [`5e39a65`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/5e39a65ad2dbb30d861a5c705c038a99045cdb87), which merged P1-02. Use [BACKLOG.md](BACKLOG.md) for task status, [AUDIT.md](AUDIT.md) for acceptance gaps, and [PLAN.md](PLAN.md) for architecture. Figma/design remains outside this implementation loop.
+Baseline is `main` at [`67b5422`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/67b542254f2619babe1d0ab08e471384ac926f3d), which merged P2-01. Use [BACKLOG.md](BACKLOG.md) for task status, [AUDIT.md](AUDIT.md) for acceptance gaps, and [PLAN.md](PLAN.md) for architecture. Figma/design and AI scheduling remain outside this implementation loop.
 
-| Area | Verified checkpoint |
-| --- | --- |
-| Workspace | Local PostgreSQL, Redis and private S3 round trips, plus frozen pnpm install. [Infrastructure CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43671942781) · [pnpm CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43672246272) |
-| Viewer and media | NestJS viewer and Next.js same-origin transport; Chromium recovery, progress and fixture playback; native loopback login and signed HLS/MP4 decode. [Viewer CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43667278081) · [Native media CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43669682055) |
-| Expo | Android and iOS JavaScript exports pass. Device playback, interruption and download verification still need an emulator or device. [Expo CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43671664477) |
-| Providers | Fixture sync is verified. Live candidate `reelfren/anamana` remains blocked on authoritative inventory, documented limits, approved media and distribution rights. [Registry CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/43672424811) |
-| Catalog contract | P1-02 is merged in [PR #23](https://github.com/Vertex-Systems-Network/series-viral-box/pull/23): OpenAPI 3.1, generated browser/native clients, stable filter-bound cursors, canonical title detail route and contract drift CI. |
+## Active task: P2-02
 
-## Review: P2-01
+Claimed in draft [PR #25](https://github.com/Vertex-Systems-Network/series-viral-box/pull/25), branch `codex/p2-02-sync-health-resilience`.
 
-[PR #24](https://github.com/Vertex-Systems-Network/series-viral-box/pull/24) is ready for review on branch `codex/p2-01-fixture-sync-semantics`. It adds migration `007-catalog-snapshot-reconciliation.sql`, an immutable content-digest fixture adapter, a documented snapshot/incremental page contract, snapshot staging and terminal reconciliation, explicit title/episode tombstones, and soft availability filtering for catalog, coverage and new fixture grants. Partial scans never remove absent entries; snapshot removal happens only with its terminal checkpoint transaction. The branch now includes P1-02 from main, with both API contract and adapter links retained in README.
+**Goal:** Extend the verified snapshot/tombstone worker with source health visibility, safe admin resync, bounded transient retries, incomplete-run protection and adapter contract drift checks.
 
-**Verification:** On the integrated branch, `pnpm install --frozen-lockfile`, `pnpm test` (33 passed), `pnpm api:check`, `pnpm --filter @series-viral-box/web build`, and `node --test scripts/platform-parity.test.mjs` passed. [Catalog sync CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46652200421) and [Media playback CI](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/46652200414) passed on merge commit `7af38b3`.
+**Acceptance:** Verify source health fields and partial runs; resync records and resumes from committed checkpoints; 429/5xx retries honor `Retry-After` with a bound; permanent and schema errors do not advance checkpoints; incomplete scans never imply removals; deterministic drift fixtures and local/CI checks pass.
 
-**Next action:** Await maintainer review and merge. P2-02 and P3-01 remain gated on P2-01 merging. Source data stays synthetic; live-source qualification remains blocked.
+**Implemented:** Migration `008-sync-health-resilience.sql` adds normalized run failure codes and an expanded health view, plus audited admin resync events. The loopback admin API now exposes authenticated source health and configured-source resync; retries are bounded and respect `Retry-After`; `pnpm adapters:check` validates the fixture adapters against the documented contract in CI. Resync reuses the per-source lock and committed checkpoint.
 
-## Blocked external acceptance
+**Verification:** Frozen install, all 40 worker tests, `pnpm api:check`, `pnpm adapters:check`, web build, and Next/Nest platform parity passed locally. Fresh Catalog sync and Media playback CI are pending for the implementation commit.
 
-P0-02 live-source qualification needs authoritative inventory, documented provider limits, approved media and distribution-rights evidence. Actual Android/iOS device acceptance needs a runtime device or simulator. Do not infer live rights or publish from fixture evidence.
+**Next:** Push implementation, confirm Catalog sync and Media playback CI, then mark PR #25 ready. P3-01 is independently ready after P2-01 merged and is the next task in this run. Fixture data only; live source qualification remains blocked.
+
+## Verified gates
+
+- P1-02 merged in [PR #23](https://github.com/Vertex-Systems-Network/series-viral-box/pull/23): OpenAPI 3.1, generated browser/native clients, filter-bound cursors, canonical title detail route and contract drift CI.
+- P2-01 merged in [PR #24](https://github.com/Vertex-Systems-Network/series-viral-box/pull/24): versioned snapshot/tombstone sync, resumable checkpoint reconciliation and availability filtering. The integrated branch passed 33 tests, contract check, web build, parity, Catalog sync CI and Media playback CI.
+
+## External acceptance still blocked
+
+P0-02 needs authoritative inventory, provider limits, approved media and rights evidence. Android/iOS playback and download acceptance still needs an emulator or device. Do not infer live rights from fixture data.
