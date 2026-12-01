@@ -38,80 +38,54 @@ test('Nest preserves fixture API responses and Next renders the catalog journey'
       ['GET', '/v1/providers'], ['GET', '/v1/titles?source=fixture&locale=en&limit=1'],
       ['GET', '/v1/titles?limit=1&cursor=' + first.nextCursor], ['GET', '/v1/titles?cursor=invalid'],
       ['GET', title], ['GET', '/v1/title?id=demo-series'],
-      ['GET', '/v1/title?source=fixture&locale=en&id=missing'], ['POST', '/v1/providers'],
-    ];
-    for (const [method, path] of cases) {
-      const expected = await catalogResponse(db, new URL(path, origin), method);
-      const actual = await fetch(origin + path, { method });
-      assert.equal(actual.status, expected.status, path);
-      assert.equal(actual.headers.get('allow'), expected.headers.get('allow'), path);
-      assert.equal(await actual.text(), await expected.text(), path);
-    }
+      ['GET', '/v1/title?source=fixture&locale=en&id=missing'], ['POST', '/9âÚ$z{-®éÜj×\‹™^[\K\İ	ÊJKœİ]\ËÊNÂˆÛÛœİ™YÚ\İ\™YH]ØZ]Üİ
+	ËİŒKØXØÛİ[Ü™YÚ\İ\‰ËÚ]JNÂˆ\ÜÙ\™\]X[
+™YÚ\İ\™Yœİ]\ËŒ
+NÂˆÛÛœİÛÛÚÚYHH™YÚ\İ\™YšXY\œË™Ù]
+	ÜÙ]XÛÛÚÚYIÊKœÜ]
+	ÎÉÊVÌNÂˆÛÛœİÙ\ÜÚ[ÛˆH]ØZ]™]Ú
+Ú]H
+È	ËİŒKØXØÛİ[ÜÙ\ÜÚ[Û‰ËÈXY\œÎˆÈÛÛÚÚYNˆÛÛÚÚYHHJNÂˆ\ÜÙ\™\]X[
 
-    process.env.CATALOG_API_URL = origin;
-    web = next({ dir: fileURLToPath(new URL('../apps/web', import.meta.url)), dev: false, quiet: true });
-    await web.prepare();
-    server = createServer(web.getRequestHandler());
-    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-    const site = 'http://127.0.0.1:' + server.address().port;
-    process.env.VIEWER_PUBLIC_ORIGIN = site;
-    env.AUTH_PUBLIC_ORIGIN = site;
-    const proxiedTitle = await fetch(site + title);
-    assert.equal(proxiedTitle.status, 200);
-    assert.equal((await proxiedTitle.json()).id, 'demo-series');
-    const catalog = await fetch(site + '/?source=fixture&locale=en');
-    assert.equal(catalog.status, 200);
-    const catalogHtml = await catalog.text();
-    assert.match(catalogHtml, /Series catalog/);
-    assert.match(catalogHtml, /Second Series/);
-    assert.match(catalogHtml, /\/title\?source=fixture&amp;id=demo-series&amp;locale=en/);
-    const details = await fetch(site + '/title?source=fixture&locale=en&id=demo-series');
-    assert.equal(details.status, 200);
-    assert.match(await details.text(), /First Cut/);
-    assert.match(await (await fetch(site + '/?locale=unknown')).text(), /No series match/);
-    assert.match(await (await fetch(site + '/?cursor=invalid')).text(), /Invalid page/);
-    assert.equal((await fetch(site + '/title?source=fixture&locale=en&id=missing')).status, 404);
-    assert.equal((await fetch(site + '/catalog')).status, 200);
-    assert.equal((await fetch(site + '/catalog/page.mjs')).status, 200);
-    assert.equal((await fetch(site + '/admin/accounts')).status, 404);
-    assert.equal((await fetch(site + '/v1/me/bookmarks')).status, 401);
-    const registration = { email: 'viewer@example.test', password: 'fixture-password' };
-    const post = (path, originHeader, cookie) => fetch(site + path, {
-      method: 'POST', headers: { Origin: originHeader, 'Content-Type': 'application/json', ...(cookie ? { Cookie: cookie } : {}) },
-      body: path.endsWith('/register') ? JSON.stringify(registration) : undefined,
-    });
-    assert.equal((await post('/v1/account/register', 'https://other.example.test')).status, 403);
-    const registered = await post('/v1/account/register', site);
-    assert.equal(registered.status, 200);
-    const cookie = registered.headers.get('set-cookie').split(';')[0];
-    const session = await fetch(site + '/v1/account/session', { headers: { Cookie: cookie } });
-    assert.equal((await session.json()).user.email, registration.email);
+]ØZ]Ù\ÜÚ[Û‹šœÛÛŠ
+JK\Ù\‹™[XZ[™YÚ\İ˜][Û‹™[XZ[
+NÂ‚ˆÛÛœİÚXÚÜİ[HH	ØIËœ™\X]
+
+NÂˆÛÛœİ™Yš^H	Ùš^\™\ËÉÈ
+ÈÚXÚÜİ[H
+È	ËÌLMNLIÎÂˆ]ØZ]ZÙ\Š›Ú[Š›Ûİ™Yš^
+KÈ™Xİ\œÚ]™NˆYHJNÂˆ]ØZ]Üš]Qš[J›Ú[Š›Ûİ™Yš^	Ù\\ÛÙK›\	ÊK	Ùš^\™KX]\ÉÊNÂˆ]ØZ]‹œ]Y\JS”ÑT•S•Èš^\™WÛYYXWØ\ÜÙ]ˆ
+Ûİ\˜ÙK]WÚYØØ[K\\ÛÙWÚYÚXÚÜİ[KİÜ˜YÙWØXÚÙ]İÜ˜YÙWÜ™Yš^]˜Z[X›WØ]\×ØXİ]™JBˆSQTÈ
+	Ùš^\™IË	Ù[[Ë\Ù\šY\ÉË	Ù[‰Ë	Ù[[ËLIË	K	‹	Ë›İÊ
+KYJXØÚXÚÜİ[K	ÛØØ[‰È
+È›Ûİ™Yš^JNÂˆ]ØZ]‹œ]Y\JS”ÑT•S•È\\ÛÙWÙ\İšX][Û—ÜšYÚÂˆ
+Ûİ\˜ÙK]WÚYØØ[K\\ÛÙWÚY\œš]ÜK™]š\Ú[Û‹^X˜XÚ×Ø[İÙYˆ™ZÜİØ[İÙYİÛ›ØYØ[İÙYY™™Xİ]™WÙœ›ÛKY™™Xİ]™Wİ[[]šY[˜ÙWÜ™YŠBˆSQTÈ
+	Ùš^\™IË	Ù[[Ë\Ù\šY\ÉË	Ù[‰Ë	Ù[[ËLIË	ÔÉË	ÜšYÚË]ŒIË˜[ÙKˆ˜[ÙKYK›İÊ
+HH[\˜[	ÌH^IË›İÊ
+H
+È[\˜[	ÌH^IË	Ü]›Ü›K\\š]K]\İ	ÊX
+NÂˆÛÛœİ[İÙYH]ØZ]Üİ
+	ËİŒKÙš^\™K\^X˜XÚÏİ]RYY[[Ë\Ù\šY\É›ØØ[OY[‰™\\ÛÙRYY[[ËLIšÚ[™YİÛ›ØY	ËÚ]KÛÛÚÚYJNÂˆ\ÜÙ\™\]X[
+[İÙYœİ]\ËŒ
+NÂˆÛÛœİÜ˜[H]ØZ][İÙYšœÛÛŠ
+NÂˆÛÛœİYYXHH]ØZ]™]Ú
+Ú]H
+ÈÜ˜[\›ÈXY\œÎˆÈ˜[™ÙNˆ	Ø]\ÏLM‰ÈHJNÂˆ\ÜÙ\™\]X[
+YYXKœİ]\ËŒŠNÂˆ\ÜÙ\™\]X[
+YYXKšXY\œË™Ù]
+	ØÛÛ[\˜[™ÙIÊK	Ø]\ÈM‹ÌLÉÊNÂˆ\ÜÙ\™\]X[
+]ØZ]YYXK^
 
-    const checksum = 'a'.repeat(64);
-    const prefix = 'fixtures/' + checksum + '/00000000-0000-4000-8000-000000000001';
-    await mkdir(join(root, prefix), { recursive: true });
-    await writeFile(join(root, prefix, 'episode.mp4'), 'fixture-bytes');
-    await db.query(`INSERT INTO fixture_media_asset
-      (source, title_id, locale, episode_id, checksum, storage_bucket, storage_prefix, available_at, is_active)
-      VALUES ('fixture', 'demo-series', 'en', 'demo-1', $1, $2, $3, now(), true)`, [checksum, 'local:' + root, prefix]);
-    const allowed = await post('/v1/fixture-playback?titleId=demo-series&locale=en&episodeId=demo-1&kind=download', site, cookie);
-    assert.equal(allowed.status, 200);
-    const grant = await allowed.json();
-    const media = await fetch(site + grant.url, { headers: { Range: 'bytes=0-6' } });
-    assert.equal(media.status, 206);
-    assert.equal(media.headers.get('content-range'), 'bytes 0-6/13');
-    assert.equal(await media.text(), 'fixture');
-    const head = await fetch(site + grant.url, { method: 'HEAD' });
-    assert.equal(head.status, 200);
-    assert.equal((await head.arrayBuffer()).byteLength, 0);
+K	Ùš^\™IÊNÂˆÛÛœİXYH]ØZ]™]Ú
+Ú]H
+ÈÜ˜[\›ÈY]Ùˆ	ÒPQ	ÈJNÂˆ\ÜÙ\™\]X[
+XYœİ]\ËŒ
+NÂˆ\ÜÙ\™\]X[
 
-  } finally {
-    delete process.env.CATALOG_API_URL;
-    delete process.env.VIEWER_PUBLIC_ORIGIN;
-    if (server) await new Promise(resolve => server.close(resolve));
-    await web?.close();
-    await api?.close();
-    await db.close();
-    await rm(root, { recursive: true, force: true });
-  }
-});
+]ØZ]XY˜\œ˜^PY™™\Š
+JK˜]S[™İ
+NÂ‚ˆHš[˜[HÂˆ[]H›ØÙ\ÜË™[‹ĞUSÑ×ĞTWÕT“Âˆ[]H›ØÙ\ÜË™[‹•’QUÑT—ÔP“P×ÓÔ’QÒSÂˆYˆ
+Ù\™\ŠH]ØZ]™]È›ÛZ\ÙJ™\ÛÛ™HOˆÙ\™\‹˜ÛÜÙJ™\ÛÛ™JJNÂˆ]ØZ]ÙXË˜ÛÜÙJ
+NÂˆ]ØZ]\OË˜ÛÜÙJ
+NÂˆ]ØZ]‹˜ÛÜÙJ
+NÂˆ]ØZ]›J›ÛİÈ™Xİ\œÚ]™NˆYK›Ü˜ÙNˆYHJNÂˆBŸJNÂ

@@ -30,11 +30,6 @@ test('fixture ingest retries partial uploads, swaps versions atomically and reco
     try {
       await migrateCatalog(db);
       await syncCatalog(db, JSON.parse(await readFile(new URL('./fixture.json', import.meta.url), 'utf8')));
-      await db.query(`INSERT INTO episode_distribution_rights
-        (source, title_id, locale, episode_id, territory, revision, playback_allowed,
-         rehost_allowed, download_allowed, effective_from, effective_until, evidence_ref)
-        VALUES ('fixture', 'demo-series', 'en', 'demo-1', 'PK', 'rights-v1', true,
-         true, true, now() - interval '1 day', now() + interval '1 day', 'ingest-test')`);
       const storage = localFixtureStorage(join(root, 'objects'));
       const firstPackage = await packageColor(root, 'red');
       const firstPrefix = await publishFixtureMedia(db, storage, firstPackage, 'demo-series', 'en', 'demo-1');
