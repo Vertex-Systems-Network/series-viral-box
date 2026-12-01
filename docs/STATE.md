@@ -2,7 +2,7 @@
 
 Baseline is `main` at [`67b5422`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/67b542254f2619babe1d0ab08e471384ac926f3d), which merged P2-01. P1-02 is merged in PR #23 and P2-01 in PR #24. Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. Figma/design and AI scheduling remain outside this implementation loop.
 
-## Active task: P3-01
+## Review: P3-01
 
 Claimed in draft [PR #26](https://github.com/Vertex-Systems-Network/series-viral-box/pull/26), branch `codex/p3-01-ingest-storage-pipeline`, from main `67b5422`. P2-02 is independently in review in [PR #25](https://github.com/Vertex-Systems-Network/series-viral-box/pull/25).
 
@@ -10,7 +10,7 @@ Claimed in draft [PR #26](https://github.com/Vertex-Systems-Network/series-viral
 
 **Verification:** `pnpm install --frozen-lockfile`, `pnpm test` (41 passed), `pnpm api:check`, `pnpm adapters:check`, `pnpm --filter @series-viral-box/web build`, `node --test scripts/platform-parity.test.mjs` (run after the build), and `git diff --check` passed. The new PGlite/FFmpeg integration test covers partial upload/retry, old-version grants, atomic replacement, duplicate job, and lost COMMIT response reconciliation. P3 CI is pending on PR #26.
 
-**Next:** Publish the implementation commit to PR #26, confirm fresh Catalog sync and Media playback CI, then mark it ready for review. After P3-01 merges, P3-02 is the next dependency-ready phase. P2-02 is ready for review in PR #25 and its Catalog sync and Media playback CI both passed.
+**Next:** Maintainer review and merge of PR #26, stacked on P2-02 PR #25. Catalog sync CI #140 passed on current head; Media playback CI #99 passed on the same implementation tree before the CI-only FFmpeg setup change. After P3-01 merges, P3-02 becomes dependency-ready. P2-02 is also ready for review in PR #25; its Catalog sync and Media playback CI passed.
 
 ## Verified checkpoints
 
