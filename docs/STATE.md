@@ -10,7 +10,11 @@ Claimed in draft [PR #25](https://github.com/Vertex-Systems-Network/series-viral
 
 **Acceptance:** Verify source health fields and partial runs; resync records and resumes from committed checkpoints; 429/5xx retries honor `Retry-After` with a bound; permanent and schema errors do not advance checkpoints; incomplete scans never imply removals; deterministic drift fixtures and local/CI checks pass.
 
-**Next:** Inspect existing run/checkpoint schema and admin routes, then implement the smallest reusable health/resync/retry path. After P2-02 is complete, P3-01 is ready and can proceed independently. Fixture data only; live source qualification remains blocked.
+**Implemented:** Migration `008-sync-health-resilience.sql` adds normalized run failure codes and an expanded health view, plus audited admin resync events. The loopback admin API now exposes authenticated source health and configured-source resync; retries are bounded and respect `Retry-After`; `pnpm adapters:check` validates the fixture adapters against the documented contract in CI. Resync reuses the per-source lock and committed checkpoint.
+
+**Verification:** Frozen install, all 40 worker tests, `pnpm api:check`, `pnpm adapters:check`, web build, and Next/Nest platform parity passed locally. Fresh Catalog sync and Media playback CI are pending for the implementation commit.
+
+**Next:** Push implementation, confirm Catalog sync and Media playback CI, then mark PR #25 ready. P3-01 is independently ready after P2-01 merged and is the next task in this run. Fixture data only; live source qualification remains blocked.
 
 ## Verified gates
 

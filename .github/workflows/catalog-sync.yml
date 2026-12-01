@@ -24,6 +24,7 @@ jobs:
       - run: npm install --global pnpm@11.25.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm api:check
+      - run: pnpm adapters:check
       - run: pnpm test
       - run: pnpm --filter @series-viral-box/web build
         env:

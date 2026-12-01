@@ -8,6 +8,7 @@
   "scripts": {
     "api:generate": "node scripts/generate-catalog-client.mjs",
     "api:check": "node scripts/generate-catalog-client.mjs --check",
+    "adapters:check": "node scripts/check-adapter-contract.mjs",
     "test": "node --test apps/worker/*.test.mjs",
     "sync:fixture": "node apps/worker/run.mjs"
   },

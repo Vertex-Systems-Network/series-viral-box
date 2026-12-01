@@ -4,6 +4,8 @@ import { resolveFixtureGrant } from './fixture-grants.mjs';
 import { serveFixtureWatch } from './fixture-watch-routes.mjs';
 import { catalogResponse } from './catalog-api.mjs';
 import { adminAccountsResponse } from './admin-accounts.mjs';
+import { adminCatalogSyncResponse } from './admin-catalog-sync.mjs';
+import { loadFixtureAdapter } from './adapter.mjs';
 import { oauthSettingsResponse } from './oauth-settings.mjs';
 import pg from 'pg';
 import { handleMediaSettings } from './media-settings.mjs';
@@ -11,6 +13,8 @@ import { handleMediaSettings } from './media-settings.mjs';
 const { DATABASE_URL, MEDIA_ADMIN_TOKEN, MEDIA_ADMIN_PORT = '3101' } = process.env;
 if (!DATABASE_URL || !MEDIA_ADMIN_TOKEN) throw new Error('Set DATABASE_URL and MEDIA_ADMIN_TOKEN');
 const db = new pg.Pool({ connectionString: DATABASE_URL });
+const fixtureAdapter = await loadFixtureAdapter();
+const syncAdapters = new Map([[fixtureAdapter.source, fixtureAdapter]]);
 const { handleViewer, local } = createViewerRoutes(db, {
   localOrigin: () => 'http://127.0.0.1:' + server.address().port,
 });
@@ -18,6 +22,12 @@ const port = Number(MEDIA_ADMIN_PORT);
 const server = createServer(async (incoming, outgoing) => {
   try {
     const url = new URL(incoming.url, 'http://localhost');
+    if (['/admin/catalog/health', '/admin/catalog/resync'].includes(url.pathname)) {
+      const request = new Request(url, { method: incoming.method, headers: incoming.headers });
+      const response = await adminCatalogSyncResponse(db, request, MEDIA_ADMIN_TOKEN,
+        syncAdapters, process.env.MEDIA_ADMIN_ACTOR);
+      return outgoing.writeHead(response.status, Object.fromEntries(response.headers)).end(await response.text());
+    }
     if (['/admin/users', '/admin/user-audit'].includes(url.pathname)) {
       const request = new Request(url, { method: incoming.method, headers: incoming.headers });
       const response = await adminAccountsResponse(db, request, MEDIA_ADMIN_TOKEN, process.env.MEDIA_ADMIN_ACTOR);
