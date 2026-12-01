@@ -1,6 +1,6 @@
 # Current project handoff
 
-Baseline is `main` at [`e348234`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/e34823455b9133dbc9c1a9ad3ef7f105b91ce43a), including merged P3-02 (#27), P3-01 (#26), P2-02 (#25), P2-01 (#24), and P1-02 (#23). Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. AI scheduling remains outside this implementation loop. P4-01 design coverage is being audited from committed artifacts while the paired Figma bridge is unavailable.
+Baseline is `main` at [`ca49034`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/ca49034ed8804dbcf3b030924803dd032ec79047), including merged P3-02 (#27), P3-01 (#26), P2-02 (#25), P2-01 (#24), and P1-02 (#23). Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. AI scheduling remains outside this implementation loop. P4-01 design coverage is being audited from committed artifacts while the paired Figma bridge is unavailable.
 
 ## Completed: P3-02
 
@@ -12,11 +12,11 @@ Merged in [PR #27](https://github.com/Vertex-Systems-Network/series-viral-box/pu
 
 ## In progress: P4-01
 
-Static coverage audit tracked in [PR #29](https://github.com/Vertex-Systems-Network/series-viral-box/pull/29), branch `codex/p4-01-design-coverage-audit`, from main `e348234`.
+Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Network/series-viral-box/pull/29). Structural schema checks claimed in draft [PR #30](https://github.com/Vertex-Systems-Network/series-viral-box/pull/30), branch `codex/p4-01-schema-audit`, from main `ca49034`.
 
-**Scope:** Audit the checked-in AUD-07 v0.1 schema against P4-01 screen/state, responsive, localization and accessibility acceptance. The live Figma plugin bridge currently returns HTTP 404, so this pass records static coverage only; no visual review or design acceptance is claimed.
+**Scope:** Add reproducible offline checks for the checked-in AUD-07 v0.1 schema: unique IDs, supported node types, required properties, finite geometry, child bounds and frame inventory. These checks cannot evaluate visual hierarchy, actual Figma layout behavior or accessibility.
 
-**Next:** Add a screen/state coverage matrix and explicit remaining validation steps. Resume Figma frame work and screenshot review when the paired bridge is available. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
+**Next:** Run the schema audit against v0.1 and record structural findings. Visual acceptance still requires the paired Figma bridge, screenshot review and responsive/accessibility checks. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
 ## Verified checkpoints
 
 | Area | Evidence |
