@@ -1,14 +1,14 @@
 # Local fixture media packaging
 
-Install FFmpeg with libx264. Run `node scripts/package-media.mjs /path/to/local-fixture.mp4 /path/to/output`. Use local fixture media or media you have permission to process. The command produces HLS VOD, MP4 and a relative-path manifest in a checksum-named directory, then prints its path. It stages conversion and publishes via directory rename. This is the local packaging step for P3-01. Queue, object storage, database registration and rights checks are tracked under P3-01 and P3-02.
+Install FFmpeg with libx264 and ffprobe. Use local fixture media or media you have permission to process. The packager produces HLS VOD, MP4 and a relative-path manifest in a checksum-named directory, validates the MP4 checksum/duration/video stream and HLS playlist/segments, stages conversion, then publishes by directory rename.
 
 After importing the fixture catalog, set DATABASE_URL and run `node apps/worker/register-fixture-media.mjs DIRECTORY demo-series en demo-1`. This verifies the package checksum and segment presence and records the fixture episode and asset checksum in PostgreSQL. Repeated registration is idempotent.
 
 ## Publish fixture assets to object storage
 
-By default the publisher writes to local disk under ./var/media or FIXTURE_MEDIA_DIR. Set DATABASE_URL. For optional S3 uploads, set FIXTURE_MEDIA_BUCKET and use AWS CLI credentials scoped to a private fixture bucket. Set FIXTURE_S3_ENDPOINT when using an S3-compatible endpoint. Initialize the fixture schema and episode through the fixture catalog command first, then run `node apps/worker/publish-fixture-media.mjs DIRECTORY demo-series en demo-1`.
+Run the complete local ingest with `pnpm media:ingest:fixture /path/to/local-fixture.mp4 demo-series en demo-1`. This packages and validates the media, uploads all objects, checks each stored byte length, then atomically activates the version in PostgreSQL. Initialize the fixture schema and episode through `pnpm run sync:fixture` first. By default, the publisher writes to local disk under `./var/media` or `FIXTURE_MEDIA_DIR`. For optional S3 uploads, set `FIXTURE_MEDIA_BUCKET` and use AWS CLI credentials scoped to a private fixture bucket. Set `FIXTURE_S3_ENDPOINT` when using an S3-compatible endpoint.
 
-Publication writes into an attempt-specific object prefix and sets available_at only after every upload succeeds. Repeated publication to the same bucket returns the existing prefix. On upload failure, the worker attempts to remove that attempt's objects. If the database result is ambiguous, objects are retained for reconciliation because the database may have already published that prefix. Use the storage_bucket and storage_prefix fields to identify published objects. This fixture command does not grant public access.
+Each episode version has a durable ingest attempt and a stable staging prefix. Partial uploads remain ungrantable and the same input can be retried into that prefix. Objects are verified before the transaction switches the episode's active asset pointer; the previous active version remains available on upload or validation failure. An ambiguous commit response is reconciled against the active pointer, and an unreachable database leaves the attempt resumable. Duplicate jobs return the active prefix without re-uploading. Old versions remain stored for rollback/reconciliation and require a separate retention policy before cleanup. This fixture command does not grant public access or infer live distribution rights.
 
 ## Configure optional CDN delivery
 

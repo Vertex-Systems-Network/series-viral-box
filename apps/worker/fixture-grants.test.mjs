@@ -29,7 +29,7 @@ test('fixture grants resolve only published assets with bounded playback and dow
 
     await db.query(
       `UPDATE fixture_media_asset SET storage_bucket = 'private-fixtures',
-       storage_prefix = 'fixtures/version', available_at = now() WHERE checksum = $1`, [checksum],
+       storage_prefix = 'fixtures/version', available_at = now(), is_active = true WHERE checksum = $1`, [checksum],
     );
     const setCdn = (cdnBaseUrl, authorization = 'Bearer test') => handleMediaSettings(
       new Request('http://localhost/admin/media-settings', {

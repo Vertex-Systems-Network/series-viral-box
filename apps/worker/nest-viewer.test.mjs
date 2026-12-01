@@ -25,8 +25,8 @@ test('Nest serves the fixture viewer lifecycle and scoped media, with admin rout
     await writeFile(join(root, prefix, 'index.m3u8'), '#EXTM3U\n');
     await writeFile(join(root, prefix, 'episode.mp4'), 'fixture-bytes');
     await db.query(`INSERT INTO fixture_media_asset
-      (source, title_id, locale, episode_id, checksum, storage_bucket, storage_prefix, available_at)
-      VALUES ('fixture', 'demo-series', 'en', 'demo-1', $1, $2, $3, now())`, [checksum, 'local:' + root, prefix]);
+      (source, title_id, locale, episode_id, checksum, storage_bucket, storage_prefix, available_at, is_active)
+      VALUES ('fixture', 'demo-series', 'en', 'demo-1', $1, $2, $3, now(), true)`, [checksum, 'local:' + root, prefix]);
     app = await createCatalogApp(db, {
       env: { ENABLE_FIXTURE_DEMO: '1', MEDIA_SIGNING_KEY: 'fixture-signing-key-'.repeat(3), FIXTURE_MEDIA_DIR: root },
       deliver: (...message) => { messages.push(message); },

@@ -1,13 +1,15 @@
-import { execFile } from 'node:child_process';
+import { copyFile, mkdir, rename, rm, stat } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-import { copyFile, mkdir, rm } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { promisify } from 'node:util';
 import pg from 'pg';
 import { verifyFixturePackage } from './register-fixture-media.mjs';
 
-const run = promisify(execFile);
+function validIdentity(titleId, locale, episodeId) {
+  if (![titleId, locale, episodeId].every(value => typeof value === 'string' && value.trim() && value.length <= 512)) {
+    throw new Error('Invalid fixture episode identity');
+  }
+}
 
 export function localFixtureStorage(directory) {
   const root = resolve(directory);
@@ -22,61 +24,154 @@ export function localFixtureStorage(directory) {
     async put(key, input) {
       const output = pathFor(key);
       await mkdir(dirname(output), { recursive: true });
-      await copyFile(input, output);
+      const temporary = output + '.upload-' + randomUUID();
+      try {
+        await copyFile(input, temporary);
+        await rm(output, { force: true });
+        await rename(temporary, output);
+      } finally {
+        await rm(temporary, { force: true });
+      }
+    },
+    async verify(key, expectedBytes) {
+      const info = await stat(pathFor(key));
+      if (!info.isFile() || info.size !== expectedBytes) throw new Error('Stored fixture object size mismatch');
     },
     async remove(key) { await rm(pathFor(key), { force: true }); },
   };
 }
 
-export async function publishFixtureMedia(db, storage, directory, titleId, locale, episodeId) {
-  const { checksum, files } = await verifyFixturePackage(directory);
-  const episode = [titleId, locale, episodeId];
-  const { rows } = await db.query(
-    `SELECT storage_bucket, storage_prefix FROM fixture_media_asset
-     WHERE source = 'fixture' AND title_id = $1 AND locale = $2 AND episode_id = $3
-       AND checksum = $4 AND storage_bucket = $5 AND available_at IS NOT NULL`,
-    [...episode, checksum, storage.bucket],
-  );
-  if (rows.length) return rows[0].storage_prefix;
+function failureClass(error) {
+  const code = String(error?.code ?? error?.cause?.code ?? '');
+  if (['ENOENT', 'ENOTDIR'].includes(code)) return 'source_file_missing';
+  if (['ETIMEDOUT', 'ECONNRESET', 'EAI_AGAIN', 'ECONNREFUSED'].includes(code)) return 'storage_unavailable';
+  return 'ingest_failed';
+}
 
-  const prefix = `fixtures/${checksum}/${randomUUID()}`;
-  const uploaded = [];
-  let databaseWriteAttempted = false;
+/** Publish an already packaged fixture version. Repeating a job reuses its staged prefix. */
+export async function publishFixtureMedia(db, storage, directory, titleId, locale, episodeId) {
+  validIdentity(titleId, locale, episodeId);
+  if (!storage?.bucket || typeof storage.put !== 'function' || typeof storage.verify !== 'function') {
+    throw new Error('Fixture storage must provide bucket, put, and verify');
+  }
+  const { checksum, files } = await verifyFixturePackage(directory);
+  const identity = [titleId, locale, episodeId];
+  const existing = await db.query(
+    `SELECT storage_prefix FROM fixture_media_asset
+     WHERE source = 'fixture' AND title_id = $1 AND locale = $2 AND episode_id = $3
+       AND checksum = $4 AND storage_bucket = $5 AND available_at IS NOT NULL AND is_active`,
+    [...identity, checksum, storage.bucket],
+  );
+  if (existing.rows.length) return existing.rows[0].storage_prefix;
+
+  const proposedPrefix = `fixtures/${checksum}/${randomUUID()}`;
+  // Persist the retry key before upload. Concurrent duplicates converge on the same
+  // attempt row and prefix; partially uploaded objects are never grantable.
+  await db.query('BEGIN');
+  let prefix;
+  try {
+    await db.query(
+      `INSERT INTO fixture_media_asset
+         (source, title_id, locale, episode_id, checksum, storage_bucket, storage_prefix, is_active)
+       VALUES ('fixture', $1, $2, $3, $4, $5, $6, false)
+       ON CONFLICT (source, title_id, locale, episode_id, checksum) DO NOTHING`,
+      [...identity, checksum, storage.bucket, proposedPrefix],
+    );
+    await db.query(
+      `INSERT INTO fixture_media_ingest_attempt
+         (source, title_id, locale, episode_id, checksum, storage_bucket, storage_prefix, status, attempts)
+       VALUES ('fixture', $1, $2, $3, $4, $5, $6, 'uploading', 1)
+       ON CONFLICT (source, title_id, locale, episode_id, checksum)
+       DO UPDATE SET status = 'uploading', attempts = fixture_media_ingest_attempt.attempts + 1,
+         failure_code = NULL, updated_at = now()`,
+      [...identity, checksum, storage.bucket, proposedPrefix],
+    );
+    const attempt = await db.query(
+      `SELECT storage_bucket, storage_prefix FROM fixture_media_ingest_attempt
+       WHERE source = 'fixture' AND title_id = $1 AND locale = $2 AND episode_id = $3 AND checksum = $4
+       FOR UPDATE`, [...identity, checksum],
+    );
+    if (attempt.rows[0]?.storage_bucket !== storage.bucket) throw new Error('Fixture attempt bucket changed');
+    prefix = attempt.rows[0].storage_prefix;
+    await db.query('COMMIT');
+  } catch (error) {
+    await db.query('ROLLBACK');
+    throw error;
+  }
+
   try {
     for (const file of files) {
       const key = prefix + '/' + file;
-      uploaded.push(key);
-      await storage.put(key, join(directory, file));
+      const sourcePath = join(directory, file);
+      const info = await stat(sourcePath);
+      await storage.put(key, sourcePath);
+      await storage.verify(key, info.size);
     }
-    databaseWriteAttempted = true;
-    const result = await db.query(
-      `INSERT INTO fixture_media_asset
-         (source, title_id, locale, episode_id, checksum, storage_bucket, storage_prefix, available_at)
-       VALUES ('fixture', $1, $2, $3, $4, $5, $6, now())
-       ON CONFLICT (source, title_id, locale, episode_id, checksum)
-       DO UPDATE SET storage_bucket = EXCLUDED.storage_bucket,
-         storage_prefix = EXCLUDED.storage_prefix, available_at = EXCLUDED.available_at
-       WHERE fixture_media_asset.available_at IS NULL
-       RETURNING storage_prefix`,
-      [...episode, checksum, storage.bucket, prefix],
-    );
-    if (result.rows.length) return prefix;
-    const winner = await db.query(
-      `SELECT storage_bucket, storage_prefix FROM fixture_media_asset
-       WHERE source = 'fixture' AND title_id = $1 AND locale = $2 AND episode_id = $3 AND checksum = $4`,
-      [...episode, checksum],
-    );
-    if (winner.rows[0]?.storage_bucket !== storage.bucket) {
-      throw new Error('Fixture asset is already published to a different bucket');
+
+    // Serialize versions per episode. The prior version stays active through every
+    // upload and verification step; pointer switch and attempt completion are one tx.
+    let activationCommitAttempted = false;
+    await db.query('BEGIN');
+    try {
+      await db.query(
+        `SELECT 1 FROM catalog_episode
+         WHERE (source, title_id, locale, upstream_id) = ('fixture', $1, $2, $3) FOR UPDATE`, identity,
+      );
+      await db.query(
+        `UPDATE fixture_media_asset SET is_active = false
+         WHERE source = 'fixture' AND title_id = $1 AND locale = $2 AND episode_id = $3 AND is_active`, identity,
+      );
+      const activated = await db.query(
+        `UPDATE fixture_media_asset SET storage_bucket = $5, storage_prefix = $6,
+           available_at = now(), is_active = true
+         WHERE source = 'fixture' AND title_id = $1 AND locale = $2 AND episode_id = $3 AND checksum = $4
+         RETURNING storage_prefix`, [...identity, checksum, storage.bucket, prefix],
+      );
+      if (!activated.rows.length) throw new Error('Fixture asset row disappeared before activation');
+      await db.query(
+        `UPDATE fixture_media_ingest_attempt SET status = 'published', failure_code = NULL, updated_at = now()
+         WHERE source = 'fixture' AND title_id = $1 AND locale = $2 AND episode_id = $3 AND checksum = $4`,
+        [...identity, checksum],
+      );
+      activationCommitAttempted = true;
+      await db.query('COMMIT');
+      return prefix;
+    } catch (error) {
+      if (!activationCommitAttempted) await db.query('ROLLBACK').catch(() => {});
+      else {
+        // A lost COMMIT response is ambiguous. If the pointer moved, report success;
+        // if the database cannot be read, leave the attempt resumable for reconciliation.
+        try {
+          const outcome = await db.query(
+            `SELECT 1 FROM fixture_media_asset
+             WHERE source = 'fixture' AND title_id = $1 AND locale = $2 AND episode_id = $3
+               AND checksum = $4 AND storage_bucket = $5 AND storage_prefix = $6
+               AND available_at IS NOT NULL AND is_active`,
+            [...identity, checksum, storage.bucket, prefix],
+          );
+          if (outcome.rows.length) return prefix;
+        } catch { /* retain uploading state; a retry can reconcile the commit */ }
+      }
+      throw error;
     }
-    await Promise.allSettled(uploaded.map(key => storage.remove(key)));
-    return winner.rows[0].storage_prefix;
   } catch (error) {
-    // An ambiguous database commit can already point at these objects.
-    // Keep the prefix for reconciliation once the database write is attempted.
-    if (!databaseWriteAttempted) {
-      await Promise.allSettled(uploaded.map(key => storage.remove(key)));
-    }
+    // Keep the deterministic staged prefix for recovery. Only a normalized class
+    // is stored; the raw provider/storage error stays in the process.
+    try {
+      const published = await db.query(
+        `SELECT 1 FROM fixture_media_asset
+         WHERE source = 'fixture' AND title_id = $1 AND locale = $2 AND episode_id = $3
+           AND checksum = $4 AND storage_bucket = $5 AND storage_prefix = $6
+           AND available_at IS NOT NULL AND is_active`,
+        [...identity, checksum, storage.bucket, prefix],
+      );
+      if (published.rows.length) return prefix;
+      await db.query(
+        `UPDATE fixture_media_ingest_attempt SET status = 'failed', failure_code = $5, updated_at = now()
+         WHERE source = 'fixture' AND title_id = $1 AND locale = $2 AND episode_id = $3 AND checksum = $4`,
+        [...identity, checksum, failureClass(error)],
+      );
+    } catch { /* a later retry resumes from the persisted attempt key */ }
     throw error;
   }
 }
@@ -88,6 +183,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       (bucket && !/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(bucket))) {
     throw new Error('Set DATABASE_URL and pass DIRECTORY TITLE_ID LOCALE EPISODE_ID');
   }
+  const { execFile } = await import('node:child_process');
+  const { promisify } = await import('node:util');
+  const run = promisify(execFile);
   const flags = endpoint ? ['--endpoint-url', endpoint] : [];
   const storage = bucket ? {
     bucket,
@@ -97,10 +195,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       return run('aws', [...flags, 's3', 'cp', path, 's3://' + bucket + '/' + key,
         '--content-type', mime, '--only-show-errors'], { timeout: 300_000 });
     },
-    remove(key) {
-      return run('aws', [...flags, 's3', 'rm', 's3://' + bucket + '/' + key,
-        '--only-show-errors'], { timeout: 30_000 });
+    async verify(key, expectedBytes) {
+      const { stdout } = await run('aws', [...flags, 's3api', 'head-object', '--bucket', bucket,
+        '--key', key, '--query', 'ContentLength', '--output', 'text'], { timeout: 30_000 });
+      if (Number(stdout.trim()) !== expectedBytes) throw new Error('Stored fixture object size mismatch');
     },
+    remove(key) { return run('aws', [...flags, 's3', 'rm', 's3://' + bucket + '/' + key,
+      '--only-show-errors'], { timeout: 30_000 }); },
   } : localFixtureStorage(FIXTURE_MEDIA_DIR);
   const client = new pg.Client({ connectionString: DATABASE_URL });
   try {

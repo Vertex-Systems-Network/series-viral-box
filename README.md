@@ -5,6 +5,7 @@ Repository for a multi-provider streaming catalog and native app.
 - [AI agent instructions](AGENTS.md)
 - [Catalog REST contract](apps/api/openapi/catalog-v1.json)
 - [Catalog adapter contract](docs/ADAPTERS.md)
+- [Fixture media ingest and storage](docs/MEDIA.md)
 - [Current state and handoff](docs/STATE.md)
 - [Baseline audit](docs/AUDIT.md)
 - [Detailed implementation plan](docs/IMPLEMENTATION-PLAN.md)
@@ -26,6 +27,8 @@ DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/catalog pnpm run sync:fixtu
 The fixture command applies pending SQL migrations in `db/migrations` and syncs a fictional authoritative snapshot of a series and its episodes. A transaction and database advisory lock protect the migration ledger. Existing databases created by the legacy `db/catalog.sql` bootstrap are adopted in place. Keep applied migration files immutable and add new numbered SQL files for schema changes. Run it twice to verify replay. The local test suite uses embedded PostgreSQL. The Catalog sync workflow exercises the CLI against PostgreSQL 17.
 
 The adapter contract is `{ source, fetchPage(cursor, checkpoint) }`; page fields and deletion semantics are documented in [ADAPTERS.md](docs/ADAPTERS.md). Failed runs resume from their last committed cursor and watermark. Transient 429/5xx responses use bounded retries; permanent and contract errors fail without advancing the checkpoint.
+
+After syncing the fixture catalog, ingest a locally approved media file with `pnpm media:ingest:fixture /path/to/file.mp4 demo-series en demo-1`. The command validates, packages, verifies storage objects and atomically activates a fixture version. On failure it prints the staged package path; retry with `node apps/worker/publish-fixture-media.mjs PACKAGE_DIRECTORY demo-series en demo-1`. Details are in [MEDIA.md](docs/MEDIA.md).
 
 The loopback media-admin service provides authenticated `GET /admin/catalog/health` and `POST /admin/catalog/resync?source=fixture` endpoints. Resync is restricted to configured adapters and records an audit event. The health view reports last success, latest run/failure and committed checkpoint details.
 
