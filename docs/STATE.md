@@ -1,6 +1,6 @@
 # Current project handoff
 
-Baseline is `main` at [`eee9954`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/eee9954d72b947793fb8a67dd34a51aeac165a03), including merged P3-02 (#27), P3-01 (#26), P2-02 (#25), P2-01 (#24), and P1-02 (#23). Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. Figma/design and AI scheduling remain outside this implementation loop.
+Baseline is `main` at [`e348234`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/e34823455b9133dbc9c1a9ad3ef7f105b91ce43a), including merged P3-02 (#27), P3-01 (#26), P2-02 (#25), P2-01 (#24), and P1-02 (#23). Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. AI scheduling remains outside this implementation loop. P4-01 design coverage is being audited from committed artifacts while the paired Figma bridge is unavailable.
 
 ## Completed: P3-02
 
@@ -10,7 +10,13 @@ Merged in [PR #27](https://github.com/Vertex-Systems-Network/series-viral-box/pu
 
 **Verification:** 41 worker tests, 4 media-delivery tests, platform parity, API generation, adapter contract, and diff checks passed. Catalog sync and Media playback CI both passed on PR #27.
 
-**Next:** No further implementation task is dependency-ready in the current code-only loop. P4-02 and P5-01 wait for P4-01's responsive web/mobile/admin design spec. P0-02 and the live pilot remain blocked on authoritative source inventory, rate limits, approved media, and distribution-rights evidence. Resume implementation once P4-01 or P0-02 prerequisites are delivered.
+## In progress: P4-01
+
+Static coverage audit tracked in [PR #29](https://github.com/Vertex-Systems-Network/series-viral-box/pull/29), branch `codex/p4-01-design-coverage-audit`, from main `e348234`.
+
+**Scope:** Audit the checked-in AUD-07 v0.1 schema against P4-01 screen/state, responsive, localization and accessibility acceptance. The live Figma plugin bridge currently returns HTTP 404, so this pass records static coverage only; no visual review or design acceptance is claimed.
+
+**Next:** Add a screen/state coverage matrix and explicit remaining validation steps. Resume Figma frame work and screenshot review when the paired bridge is available. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
 ## Verified checkpoints
 
 | Area | Evidence |

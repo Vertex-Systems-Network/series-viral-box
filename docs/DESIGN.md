@@ -44,3 +44,34 @@ Open the [editable design](https://www.figma.com/design/SmjnJOpLjsoTvF5TCHaxNf/U
 - Add and review loading, empty, network-error, sign-in-required, permission-denied, expired-grant, and media-unavailable variants. Test localized labels and RTL ordering, then capture review evidence for each affected journey.
 - Validate iOS and Android separately for navigation insets, captions, rotation, interrupted playback and download behavior. Treat both platforms as pending until shared contracts and device checks pass.
 - Keep viewer session and OAuth mutations same-origin, retain browser-bound callbacks and cookie behavior, and preserve the existing loopback admin boundary until production operator authentication is ready.
+
+
+### Static coverage audit — AUD-07 v0.1
+
+This audit is based on the checked-in schema at [design/aud-07-v0.1.json](design/aud-07-v0.1.json), not a live Figma inspection. It contains seven main screen frames and five hit-area frames. Each main frame currently represents a default state; the table separates screens already represented from state and validation gaps.
+
+| Screen | Existing frame | Covered in v0.1 | Missing design states or validation |
+| --- | --- | --- | --- |
+| Web desktop discovery | Desktop web · Discover | Provider/locale filters, paged cards, title links, search hit area | Loading, no results, API/network error, invalid cursor, long localized text; search behavior awaits an API contract |
+| Web desktop title/watch | Desktop web · Title, playback and episodes | Canonical title, episode list, playback hit area | Sign-in required, playback denied/expired, media unavailable, download denied/expired, retry/error |
+| Mobile discovery | Mobile web and native · Discover | 390 px layout, filters, cards and navigation | 320 px reflow, loading/empty/error variants, RTL and long translated labels |
+| Mobile watch | Mobile web and native · Watch | 390 px video, episode list and actions, playback hit area | Permission/expiry/media failure, buffering and interruption, captions, rotation, download progress/failure |
+| Mobile My List | Mobile web and native · My List | Saved titles and resume hit area | Signed-out, empty, loading/error, unavailable title and progress restore failure |
+| Mobile account | Mobile web and native · Account | Account settings and password-change hit area | Verification success/error/expired, password failure, session revocation confirmation/error |
+| Admin desktop | Admin desktop · Source health and asset status | Source-health and media-status layout | Authorized/denied/empty/error states; actual API data replacing illustrative rows and counts |
+
+#### Static facts
+
+- Main frame reference sizes are 1200 × 850 px for desktop and 390 × 844 px for phone. The 320 px breakpoint is not represented.
+- The schema includes four 44 px hit-area examples, but that does not establish that every interactive control meets the touch-target requirement.
+- The file describes a dark palette and type tokens. Contrast, text overflow, keyboard focus, zoom, reduced motion, screen-reader order and RTL behavior have not been visually or interactively validated.
+- Artwork blocks remain neutral placeholders. No external or unapproved media should be added.
+
+#### P4-01 completion gate
+
+1. Reconnect the paired Figma plugin, inspect the current editable frames, and capture the desktop and each phone frame.
+2. Add explicit loading, empty, error, sign-in-required, permission-denied, expired-grant and media-unavailable variants for affected journeys.
+3. Validate 320 px reflow, keyboard/focus, zoom, contrast, reduced motion, long localized labels and RTL order; record screenshots and resolved defects.
+4. Check native navigation insets, captions, rotation, interrupted playback and download failure separately on iOS and Android.
+5. Replace illustrative admin values with clearly identified design data and document the eventual API binding.
+6. Record the final versioned Figma link and evidence in the P4-01 PR. Until then this static audit is planning evidence only, not design acceptance.
