@@ -1,11 +1,6 @@
-export class CatalogRequestError extends Error {
-  constructor(status, code) {
-    super('Catalog request failed: ' + code);
-    this.name = 'CatalogRequestError';
-    this.status = status;
-    this.code = code;
-  }
-}
+import { CatalogRequestError, createCatalogClient as createGeneratedCatalogClient } from '../catalog-client/catalog-client.generated.mjs';
+
+export { CatalogRequestError };
 
 /**
  * @typedef {{source: string, id: string, locale: string}} TitleIdentity
@@ -33,13 +28,13 @@ export function createCatalogClient(base, transport = fetch, { nativeFixture = f
 
   const viewerBase = nativeFixture ? '/v1/native' : '/v1';
   const episodeQuery = ({ source, id, locale, episodeId }) => ({ source, titleId: id, locale, episodeId });
+  const catalog = createGeneratedCatalogClient(origin.href, transport);
 
   return {
-    providers: signal => getJson('/v1/providers', {}, 'GET', signal),
-    list: ({ source, locale, cursor, limit } = {}, signal) =>
-      getJson('/v1/titles', { source, locale, cursor, limit }, 'GET', signal),
+    providers: catalog.providers,
+    list: catalog.list,
     /** @param {TitleIdentity} identity */
-    title: ({ source, id, locale }, signal) => getJson('/v1/title', { source, id, locale }, 'GET', signal),
+    title: catalog.title,
     /** @param {EpisodeIdentity} identity */
     progress: (identity, signal) => getJson(viewerBase + '/me/progress', episodeQuery(identity), 'GET', signal),
     /** @param {EpisodeIdentity} identity */

@@ -1,17 +1,59 @@
 const columns = 'source, upstream_id AS id, locale, name, synopsis';
+const invalidPagination = () => Response.json({ error: 'invalid_pagination' }, { status: 400 });
+
+function oneParam(params, name, { optional = true, maxLength = 512 } = {}) {
+  const values = params.getAll(name);
+  if (values.length > 1 || (!optional && values.length !== 1)) throw new Error('invalid_query');
+  const value = values[0] ?? null;
+  if (value !== null && (!value.trim() || value !== value.trim() || value.length > maxLength)) {
+    throw new Error('invalid_query');
+  }
+  return value;
+}
+
+function parseCursor(value, source, locale) {
+  if (value === null) return null;
+  if (!value || value.length > 4096 || !/^[A-Za-z0-9_-]+$/.test(value)) throw new Error('invalid_cursor');
+  const decoded = JSON.parse(Buffer.from(value, 'base64url').toString('utf8'));
+  if (!decoded || decoded.version !== 1 || !Array.isArray(decoded.after) || decoded.after.length !== 3 ||
+      decoded.after.some(item => typeof item !== 'string' || !item || item.length > 512) ||
+      decoded.filter?.source !== source || decoded.filter?.locale !== locale ||
+      Object.keys(decoded).sort().join(',') !== 'after,filter,version' ||
+      !decoded.filter || Object.keys(decoded.filter).sort().join(',') !== 'locale,source') {
+    throw new Error('invalid_cursor');
+  }
+  return decoded.after;
+}
+
+function encodeCursor(after, source, locale) {
+  return Buffer.from(JSON.stringify({ version: 1, filter: { source, locale }, after })).toString('base64url');
+}
 
 export async function catalogResponse(db, url, method) {
   const { pathname, searchParams: params } = url;
-  if (!['/v1/titles', '/v1/title', '/v1/providers'].includes(pathname)) return null;
+  const titlePath = pathname.match(/^\/v1\/titles\/([^/]+)$/);
+  if (!['/v1/titles', '/v1/title', '/v1/providers'].includes(pathname) && !titlePath) return null;
   if (method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
   if (pathname === '/v1/providers') {
     const { rows } = await db.query('SELECT DISTINCT source FROM catalog_title ORDER BY source');
     return Response.json({ providers: rows.map(row => row.source) });
   }
-  const source = params.get('source');
-  const locale = params.get('locale');
-  if (pathname === '/v1/title') {
-    const id = params.get('id');
+  let source;
+  let locale;
+  try {
+    source = oneParam(params, 'source');
+    locale = oneParam(params, 'locale', { maxLength: 35 });
+  } catch {
+    return Response.json({ error: 'invalid_query' }, { status: 400 });
+  }
+  if (pathname === '/v1/title' || titlePath) {
+    let id;
+    try {
+      id = titlePath ? decodeURIComponent(titlePath[1]) : oneParam(params, 'id', { optional: false });
+      if (!id.trim() || id !== id.trim() || id.length > 512) throw new Error('invalid_identity');
+    } catch {
+      return Response.json({ error: 'invalid_identity' }, { status: 400 });
+    }
     if (!source || !locale || !id) return Response.json({ error: 'invalid_identity' }, { status: 400 });
     const { rows: [title] } = await db.query(
       `SELECT ${columns}, (SELECT coalesce(json_agg(
@@ -24,15 +66,16 @@ export async function catalogResponse(db, url, method) {
     return title ? Response.json(title) : Response.json({ error: 'title_not_found' }, { status: 404 });
   }
 
-  const limit = Number(params.get('limit') ?? 20);
-  let cursor = null;
+  let limit;
+  let cursor;
   try {
-    if (params.has('cursor')) cursor = JSON.parse(Buffer.from(params.get('cursor'), 'base64url'));
-    if ((params.has('cursor') && (!Array.isArray(cursor) || cursor.length !== 3 ||
-        !cursor.every(value => typeof value === 'string' && value && value.length <= 512))) ||
-        !Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error();
+    const rawLimit = oneParam(params, 'limit');
+    if (rawLimit !== null && !/^[1-9][0-9]*$/.test(rawLimit)) throw new Error();
+    limit = Number(rawLimit ?? 20);
+    if (!Number.isSafeInteger(limit) || limit > 100) throw new Error();
+    cursor = parseCursor(oneParam(params, 'cursor'), source, locale);
   } catch {
-    return Response.json({ error: 'invalid_pagination' }, { status: 400 });
+    return invalidPagination();
   }
 
   const { rows } = await db.query(
@@ -45,6 +88,6 @@ export async function catalogResponse(db, url, method) {
   const titles = rows.slice(0, limit);
   const last = titles.at(-1);
   const nextCursor = rows.length > limit
-    ? Buffer.from(JSON.stringify([last.source, last.id, last.locale])).toString('base64url') : null;
+    ? encodeCursor([last.source, last.id, last.locale], source, locale) : null;
   return Response.json({ titles, nextCursor });
 }
