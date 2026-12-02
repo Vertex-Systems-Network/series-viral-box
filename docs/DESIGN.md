@@ -46,9 +46,9 @@ Open the [editable design](https://www.figma.com/design/SmjnJOpLjsoTvF5TCHaxNf/U
 - Keep viewer session and OAuth mutations same-origin, retain browser-bound callbacks and cookie behavior, and preserve the existing loopback admin boundary until production operator authentication is ready.
 
 
-### Static state variant set — v0.2 draft
+### Static state variant set — v0.3 draft
 
-The checked-in schema now includes 19 authored state variants alongside the seven default journeys. These static drafts use the existing AUD-07 tokens and fixture visual language; they are not synced to the editable Figma source and have not received visual acceptance.
+The checked-in schema now includes 35 authored state variants (19 from v0.2 plus 16 further outcomes) alongside the seven default journeys. These static drafts use the existing AUD-07 tokens and fixture visual language; they are not synced to the editable Figma source and have not received visual acceptance.
 
 - Web discovery · Loading
 - Web discovery · Empty
@@ -70,25 +70,42 @@ The checked-in schema now includes 19 authored state variants alongside the seve
 - Admin · Unauthorized
 - Admin · Source error
 
+- Web discovery · Invalid cursor
+- Desktop watch · Sign-in required
+- Desktop watch · Permission denied
+- Desktop watch · Grant expired
+- Desktop watch · Media unavailable
+- Desktop watch · Download denied
+- Watch · Buffering
+- Watch · Playback interrupted
+- Watch · Download in progress
+- My List · Service error
+- My List · Unavailable title
+- My List · Progress restore error
+- Account · Verification success
+- Account · Session confirmation
+- Account · Session error
+- Admin · Empty source list
+
 ### Schema-based contrast diagnostic
 
 The structural audit also reports advisory WCAG contrast ratios for text whose solid background can be inferred from an earlier containing rectangle or its parent frame fill. This is a schema-level estimate: the source format has no opacity, blend, image-pixel or compositing model, so a reported pass cannot establish rendered contrast. Findings marked for review are diagnostic warnings, not structural errors. Unmapped text is listed as unassessed.
 
 For this fixture schema, the audit evaluates stored foreground colors against inferred solid fills, using 4.5:1 for ordinary text and 3:1 for large text (24 px or 18.66 px bold). Verify actual screenshots and interactive states before acceptance.
 
-### Static coverage audit — AUD-07 v0.2 draft
+### Static coverage audit — AUD-07 v0.3 draft
 
-This audit is based on the checked-in draft at [design/aud-07-v0.2-draft.json](design/aud-07-v0.2-draft.json), not a live Figma inspection. It contains seven default journey frames, five hit-area frames and 19 appended state variants. The variants are static drafts; they do not replace the editable Figma source or visual QA.
+This audit is based on the checked-in draft at [design/aud-07-v0.3-draft.json](design/aud-07-v0.3-draft.json), not a live Figma inspection. It contains seven default journey frames, five hit-area frames and 35 appended state variants. The variants are static drafts; they do not replace the editable Figma source or visual QA.
 
-| Screen | Existing frame | Covered in v0.2 draft | Missing design states or validation |
+| Screen | Existing frame | Covered in v0.3 draft | Missing design states or validation |
 | --- | --- | --- | --- |
-| Web desktop discovery | Desktop web · Discover | Provider/locale filters, paged cards, title links; loading, empty and error variants | Invalid cursor, long localized text; search behavior awaits an API contract |
-| Web desktop title/watch | Desktop web · Title, playback and episodes | Canonical title, episode list, playback hit area | Sign-in required, playback denied/expired, media unavailable, download denied/expired, retry/error |
+| Web desktop discovery | Desktop web · Discover | Provider/locale filters, paged cards, title links; loading, empty, error and invalid-cursor variants | Long localized text; search behavior awaits an API contract |
+| Web desktop title/watch | Desktop web · Title, playback and episodes | Canonical title, episode list, playback action; sign-in, permission denial, expired grant, media unavailable and download denied variants | Screenshot comparison and actual grant behavior |
 | Mobile discovery | Mobile web and native · Discover | 390 px layout, filters, cards, navigation and loading/empty/error variants | 320 px reflow, RTL and long translated labels |
-| Mobile watch | Mobile web and native · Watch | 390 px video, episode list, playback action, sign-in/permission/expiry/media-unavailable and download-failed variants | Buffering and interruption, captions, rotation, download progress |
-| Mobile My List | Mobile web and native · My List | Saved titles, resume action, signed-out, empty and loading variants | Error, unavailable title and progress restore failure |
-| Mobile account | Mobile web and native · Account | Account settings, verification pending/error and password error variants | Verification success, session revocation confirmation/error |
-| Admin desktop | Admin desktop · Source health and asset status | Source-health layout, unauthorized and source-error variants | Empty state; actual API data replacing illustrative rows and counts |
+| Mobile watch | Mobile web and native · Watch | 390 px video, episode list, playback action, sign-in/permission/expiry/media-unavailable/download-failed, buffering, interruption and download-progress variants | Captions, rotation and actual device behavior |
+| Mobile My List | Mobile web and native · My List | Saved titles, resume action, signed-out, empty, loading, service error, unavailable title and progress-restore failure variants | Screenshot comparison and API behavior |
+| Mobile account | Mobile web and native · Account | Account settings, verification pending/error/success, password error and session-revocation confirmation/error variants | Screenshot comparison and actual session behavior |
+| Admin desktop | Admin desktop · Source health and asset status | Source-health layout, unauthorized, source-error and empty-state variants | Actual API data replacing illustrative rows and counts |
 
 #### Static facts
 
@@ -99,12 +116,12 @@ This audit is based on the checked-in draft at [design/aud-07-v0.2-draft.json](d
 
 #### P4-01 completion gate
 
-Run `pnpm design:audit` to check the v0.2 draft for required fields, unique IDs, supported node types, finite geometry, child bounds and expected frame inventory. This structural check does not inspect screenshots or determine visual/accessibility acceptance.
+Run `pnpm design:audit` to check the v0.3 draft for required fields, unique IDs, supported node types, finite geometry, child bounds and expected frame inventory. This structural check does not inspect screenshots or determine visual/accessibility acceptance.
 
-On AUD-07 v0.2 draft, the command reports 523 canvas nodes, seven default screens, five hit-area frames, 19 state-variant frames and zero structural errors. Its 326 inferred contrast pairs meet their configured thresholds; those inferred ratios are not rendered contrast evidence.
+On AUD-07 v0.3 draft, the command reports 35 state-variant frames with the same seven default screens and five hit-area frames. Structural and inferred-contrast totals are recorded in STATE.md after the local audit; inferred ratios are not rendered contrast evidence.
 
 1. Reconnect the paired Figma plugin, inspect the current editable frames, and capture the desktop and each phone frame.
-2. Compare the 19 static state drafts against the canonical Figma source, add omitted variants such as desktop title/watch failures, My List errors and session-revocation outcomes, then capture state screenshots.
+2. Compare all 35 static state drafts against the canonical Figma source and capture screenshots for each affected journey; the drafts do not establish parity with the editable file.
 3. Validate 320 px reflow, keyboard/focus, zoom, contrast, reduced motion, long localized labels and RTL order; record screenshots and resolved defects.
 4. Check native navigation insets, captions, rotation, interrupted playback and download failure separately on iOS and Android.
 5. Replace illustrative admin values with clearly identified design data and document the eventual API binding.
