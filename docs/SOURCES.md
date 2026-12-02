@@ -152,3 +152,9 @@ Run `node scripts/collect-reelfren.mjs snapshot.json sixthshort --manifest disco
 Use `node scripts/pilot-readiness.mjs` to report the selected provider and its inventory, rate-limit, media, and distribution-rights evidence. For release checks, add `--require-ready` to require four separately verified gates and a qualified registry entry.
 
 The development source is `fixture`. The first tracked candidate is `reelfren/anamana` because the repository already has a collector and documented catalog sample. The sample is partial. The candidate still requires an authoritative inventory, documented rate limits, approved reusable media, and explicit distribution rights. Add dated review references once those are verified. Keep credentials, signed URLs and confidential agreements out of this public repository.
+
+## Source registry audit
+
+Run `pnpm sources:audit` to compare every registered `source/key` identity with the pinned required baseline. The report includes counts by discovery origin and audit status, source-specific repeated labels, and any missing or unexpected identities. A baseline mismatch exits nonzero. Repeated labels are warnings for manual identity review; they are not merged because one provider may appear in several independent directories.
+
+All registry entries currently represent discovery presence only. Passing this audit does not establish official provider identity, authoritative title or episode inventory, feed qualification, approved media, rate limits, or distribution rights. Keep P0-02 blocked until those external evidence requirements are recorded.
