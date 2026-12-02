@@ -33,6 +33,10 @@ Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Netwo
 
 The registry audit command merged in [PR #43](https://github.com/Vertex-Systems-Network/series-viral-box/pull/43). It checks all registered identities against the required baseline, summarizes source origins and statuses, and surfaces repeated labels while preserving source-specific identities. The current audit baseline is 139 registered of 139 required, with no missing or unexpected identities; all 139 statuses remain `discovered`. These counts establish registry coverage only, not provider verification or live-source qualification. The separate authoritative inventory, documented rate limits, approved media and distribution-rights evidence are still absent, so P0-02 remains blocked.
 
+## P0-02 live candidate evidence
+
+The official [Anamana app listing](https://play.google.com/store/apps/details?id=com.dreamtech.toontoon) identifies ANAMANA PTE LTD. Its [Terms of Service](https://anamana.com/terms) prohibit automated scraping/harvesting/indexing of Anamana Services and only grant personal, non-commercial viewing. The existing repository collector reads ReelFren, a separate third-party website. This official evidence is not authorization for ReelFren data reuse or for rehosting Anamana content. The rights gate is recorded as partial evidence; no scraping of Anamana's own Services is authorized by this plan. Inventory completeness, documented limits, approved media, and written metadata/media rights remain outstanding. No provider contact has been sent.
+
 ## External blockers
 
 P0-02 needs authoritative inventory, documented rate limits, approved media and distribution-rights evidence. Actual Android/iOS device acceptance needs a runtime device or simulator. Fixture evidence cannot establish live rights.
