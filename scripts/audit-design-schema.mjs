@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const file = resolve(process.argv[2] ?? 'docs/design/aud-07-v0.3-draft.json');
+const file = resolve(process.argv[2] ?? 'docs/design/aud-07-v0.4-draft.json');
 const allowedTypes = new Set(['frame', 'rectangle', 'text']);
 const errors = [];
 const ids = new Set();
@@ -10,7 +10,7 @@ const frames = [];
 const expectedScreenCount = 7;
 const expectedHitAreaCount = 5;
 const expectedPageCount = 1;
-const expectedStateVariantCount = 35;
+const expectedStateVariantCount = 37;
 
 const contrastChecks = [];
 const contrastUnassessed = [];
@@ -124,6 +124,7 @@ function walk(node, path, parent = null) {
   }
 
   if (node.type === 'frame') {
+    if (node.layoutDirection !== undefined && !['ltr', 'rtl'].includes(node.layoutDirection)) issue(path, 'layoutDirection must be ltr or rtl');
     if (!isColor(node.fill)) issue(path, 'frame fill must be a six-digit hex color');
     if (!Array.isArray(node.children)) issue(path, 'frame children must be an array');
     frames.push(node);
@@ -132,6 +133,8 @@ function walk(node, path, parent = null) {
   } else if (node.type === 'rectangle') {
     if (!isColor(node.fill)) issue(path, 'rectangle fill must be a six-digit hex color');
   } else if (node.type === 'text') {
+    if (node.textDirection !== undefined && !['ltr', 'rtl'].includes(node.textDirection)) issue(path, 'textDirection must be ltr or rtl');
+    if (node.textAlign !== undefined && !['left', 'center', 'right'].includes(node.textAlign)) issue(path, 'textAlign must be left, center or right');
     if (!hasText(node.text)) issue(path, 'text content is required');
     if (!Number.isFinite(node.fontSize) || node.fontSize <= 0) issue(path, 'fontSize must be positive');
     if (!Number.isFinite(node.fontWeight) || node.fontWeight < 100 || node.fontWeight > 900) {
