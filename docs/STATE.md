@@ -12,11 +12,11 @@ Merged in [PR #27](https://github.com/Vertex-Systems-Network/series-viral-box/pu
 
 ## In progress: P4-01
 
-Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Network/series-viral-box/pull/29). Structural schema validator merged in [PR #30](https://github.com/Vertex-Systems-Network/series-viral-box/pull/30), branch `codex/p4-01-schema-audit`, from main `ca49034`.
+Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Network/series-viral-box/pull/29). Structural schema validator merged in [PR #30](https://github.com/Vertex-Systems-Network/series-viral-box/pull/30), branch `codex/p4-01-schema-audit`, from main `ca49034`. Advisory inferred contrast diagnostics merged in [PR #32](https://github.com/Vertex-Systems-Network/series-viral-box/pull/32), squash commit `92b5aba`.
 
 **Scope:** Audit the checked-in AUD-07 v0.1 schema against P4-01 screen/state, responsive, localization and accessibility acceptance. The live Figma plugin bridge currently returns HTTP 404, so this pass records static coverage only; no visual review or design acceptance is claimed.
 
-**Verification:** `pnpm design:audit` reports 203 canvas nodes, 7 main screens, 5 hit-area frames and 0 structural errors for AUD-07 v0.1. `git diff --check` passed. This is not visual or accessibility acceptance.
+**Verification:** `pnpm design:audit` reports 203 canvas nodes, 7 main screens, 5 hit-area frames and 0 structural errors for AUD-07 v0.1. Its advisory diagnostic assessed 132 inferred schema-fill contrast pairs; all 132 met their configured thresholds. The background mapping is inferred from schema colors and geometry, not screenshot-verified. `node --check` passed; changed files have no trailing whitespace; Catalog sync and Media playback CI passed on PR #32. This is not visual or accessibility acceptance.
 
 **Next:** The validator now includes an advisory schema-fill contrast diagnostic. Its ratios are inferred and need screenshot confirmation. Reconnect the paired Figma bridge, add missing state variants, and complete screenshot, responsive, RTL, accessibility and device checks. P4-02/P5-01 remain gated on this final P4-01 design acceptance. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
 ## Verified checkpoints
