@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const file = resolve(process.argv[2] ?? 'docs/design/aud-07-v0.2-draft.json');
+const file = resolve(process.argv[2] ?? 'docs/design/aud-07-v0.3-draft.json');
 const allowedTypes = new Set(['frame', 'rectangle', 'text']);
 const errors = [];
 const ids = new Set();
@@ -10,7 +10,7 @@ const frames = [];
 const expectedScreenCount = 7;
 const expectedHitAreaCount = 5;
 const expectedPageCount = 1;
-const expectedStateVariantCount = 19;
+const expectedStateVariantCount = 35;
 
 const contrastChecks = [];
 const contrastUnassessed = [];
