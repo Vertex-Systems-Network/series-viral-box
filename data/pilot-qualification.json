@@ -8,9 +8,17 @@
         "status": "partial",
         "reference": "docs/SOURCES.md#reelfren-anamana-public-catalog-collector"
       },
-      "limits": { "status": "pending" },
-      "media": { "status": "pending" },
-      "rights": { "status": "pending" }
+      "limits": {
+        "status": "pending"
+      },
+      "media": {
+        "status": "pending"
+      },
+      "rights": {
+        "status": "partial",
+        "reference": "https://anamana.com/terms",
+        "observedAt": "2026-12-02T00:00:00Z"
+      }
     }
   }
 }
