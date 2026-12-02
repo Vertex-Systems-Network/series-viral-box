@@ -11,6 +11,67 @@ const expectedScreenCount = 7;
 const expectedHitAreaCount = 5;
 const expectedPageCount = 1;
 
+const contrastChecks = [];
+const contrastUnassessed = [];
+
+function relativeLuminance(hex) {
+  const channels = hex.slice(1).match(/.{2}/g).map(value => parseInt(value, 16) / 255);
+  const linear = channels.map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrastRatio(foreground, background) {
+  const values = [relativeLuminance(foreground), relativeLuminance(background)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
+function contains(outer, inner) {
+  return [outer.x, outer.y, outer.width, outer.height, inner.x, inner.y, inner.width, inner.height].every(Number.isFinite) &&
+    outer.x <= inner.x && outer.y <= inner.y &&
+    outer.x + outer.width >= inner.x + inner.width && outer.y + outer.height >= inner.y + inner.height;
+}
+
+function inspectContrast(parent, parentPath) {
+  if (!Array.isArray(parent.children)) return;
+
+  parent.children.forEach((node, index) => {
+    const path = `${parentPath}.children[${index}]`;
+    if (node?.type === 'frame') inspectContrast(node, path);
+    if (node?.type !== 'text') return;
+
+    // Sibling geometry shares its parent's coordinate space. Prefer the smallest
+    // earlier solid rectangle that fully contains the text bounds.
+    const backgrounds = parent.children.slice(0, index)
+      .filter(candidate => candidate?.type === 'rectangle' && isColor(candidate.fill) && contains(candidate, node))
+      .sort((a, b) => (a.width * a.height) - (b.width * b.height));
+    const background = backgrounds[0];
+    const backgroundColor = background?.fill ?? (parent.type === 'frame' && isColor(parent.fill) ? parent.fill : null);
+    const backgroundBasis = background
+      ? `inferred sibling rectangle: ${background.name}`
+      : backgroundColor ? `inferred frame fill: ${parent.name}` : null;
+
+    if (!isColor(node.color) || !isColor(backgroundColor)) {
+      contrastUnassessed.push({ path, id: node.id, reason: 'no usable solid text/background color pair' });
+      return;
+    }
+
+    const largeText = node.fontSize >= 24 || (node.fontSize >= 18.66 && node.fontWeight >= 700);
+    const minimum = largeText ? 3 : 4.5;
+    const ratio = contrastRatio(node.color, backgroundColor);
+    contrastChecks.push({
+      path,
+      id: node.id,
+      text: node.text,
+      foreground: node.color,
+      background: backgroundColor,
+      backgroundBasis,
+      ratio: Number(ratio.toFixed(2)),
+      minimum,
+      result: ratio >= minimum ? 'pass' : 'review',
+    });
+  });
+}
+
 function issue(path, message) {
   errors.push({ path, message });
 }
@@ -102,6 +163,10 @@ const hitAreas = frames.filter(frame => frame.name.toLowerCase().includes('hit a
 if (screens.length !== expectedScreenCount) issue('pages', `expected ${expectedScreenCount} main screens, found ${screens.length}`);
 if (hitAreas.length !== expectedHitAreaCount) issue('pages', `expected ${expectedHitAreaCount} hit-area frames, found ${hitAreas.length}`);
 
+const contrastPage = document?.pages?.[0];
+if (contrastPage) inspectContrast(contrastPage, 'pages[0]');
+const contrastReview = contrastChecks.filter(check => check.result === 'review');
+
 const result = {
   file,
   schemaVersion: document?.schemaVersion ?? null,
@@ -109,6 +174,14 @@ const result = {
   mainScreens: screens.length,
   hitAreaFrames: hitAreas.length,
   errors,
+  inferredContrast: {
+    checks: contrastChecks.length,
+    passing: contrastChecks.length - contrastReview.length,
+    needsReview: contrastReview,
+    unassessed: contrastUnassessed,
+    method: 'Schema geometry and solid fills only; background mapping is inferred, not screenshot-verified.',
+    visualAcceptance: 'not evaluated by this structural audit',
+  },
   visualAcceptance: 'not evaluated by this structural audit',
 };
 console.log(JSON.stringify(result, null, 2));

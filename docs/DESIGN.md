@@ -46,6 +46,12 @@ Open the [editable design](https://www.figma.com/design/SmjnJOpLjsoTvF5TCHaxNf/U
 - Keep viewer session and OAuth mutations same-origin, retain browser-bound callbacks and cookie behavior, and preserve the existing loopback admin boundary until production operator authentication is ready.
 
 
+### Schema-based contrast diagnostic
+
+The structural audit also reports advisory WCAG contrast ratios for text whose solid background can be inferred from an earlier containing rectangle or its parent frame fill. This is a schema-level estimate: the source format has no opacity, blend, image-pixel or compositing model, so a reported pass cannot establish rendered contrast. Findings marked for review are diagnostic warnings, not structural errors. Unmapped text is listed as unassessed.
+
+For this fixture schema, the audit evaluates stored foreground colors against inferred solid fills, using 4.5:1 for ordinary text and 3:1 for large text (24 px or 18.66 px bold). Verify actual screenshots and interactive states before acceptance.
+
 ### Static coverage audit — AUD-07 v0.1
 
 This audit is based on the checked-in schema at [design/aud-07-v0.1.json](design/aud-07-v0.1.json), not a live Figma inspection. It contains seven main screen frames and five hit-area frames. Each main frame currently represents a default state; the table separates screens already represented from state and validation gaps.
