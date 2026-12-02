@@ -46,9 +46,9 @@ Open the [editable design](https://www.figma.com/design/SmjnJOpLjsoTvF5TCHaxNf/U
 - Keep viewer session and OAuth mutations same-origin, retain browser-bound callbacks and cookie behavior, and preserve the existing loopback admin boundary until production operator authentication is ready.
 
 
-### Static state variant set — v0.3 draft
+### Responsive and RTL variants — v0.4 draft
 
-The checked-in schema now includes 35 authored state variants (19 from v0.2 plus 16 further outcomes) alongside the seven default journeys. These static drafts use the existing AUD-07 tokens and fixture visual language; they are not synced to the editable Figma source and have not received visual acceptance.
+The checked-in schema now includes 37 draft variants alongside the seven default journeys. v0.4 adds a 320 px discovery reflow and an Arabic RTL discovery layout to the 35 state variants from v0.3. These static drafts use the existing AUD-07 tokens and fixture visual language; they are not synced to the editable Figma source and have not received visual acceptance. RTL direction and text alignment are explicit schema annotations, but must still be checked in the rendered design.
 
 - Web discovery · Loading
 - Web discovery · Empty
@@ -86,6 +86,8 @@ The checked-in schema now includes 35 authored state variants (19 from v0.2 plus
 - Account · Session confirmation
 - Account · Session error
 - Admin · Empty source list
+- Mobile discovery · 320 px reflow
+- Mobile discovery · RTL Arabic
 
 ### Schema-based contrast diagnostic
 
@@ -93,15 +95,15 @@ The structural audit also reports advisory WCAG contrast ratios for text whose s
 
 For this fixture schema, the audit evaluates stored foreground colors against inferred solid fills, using 4.5:1 for ordinary text and 3:1 for large text (24 px or 18.66 px bold). Verify actual screenshots and interactive states before acceptance.
 
-### Static coverage audit — AUD-07 v0.3 draft
+### Static coverage audit — AUD-07 v0.4 draft
 
-This audit is based on the checked-in draft at [design/aud-07-v0.3-draft.json](design/aud-07-v0.3-draft.json), not a live Figma inspection. It contains seven default journey frames, five hit-area frames and 35 appended state variants. The variants are static drafts; they do not replace the editable Figma source or visual QA.
+This audit is based on the checked-in draft at [design/aud-07-v0.4-draft.json](design/aud-07-v0.4-draft.json), not a live Figma inspection. It contains seven default journey frames, five hit-area frames and 35 appended state variants plus 320 px and RTL layout variants. The variants are static drafts; they do not replace the editable Figma source or visual QA.
 
-| Screen | Existing frame | Covered in v0.3 draft | Missing design states or validation |
+| Screen | Existing frame | Covered in v0.4 draft | Missing design states or validation |
 | --- | --- | --- | --- |
 | Web desktop discovery | Desktop web · Discover | Provider/locale filters, paged cards, title links; loading, empty, error and invalid-cursor variants | Long localized text; search behavior awaits an API contract |
 | Web desktop title/watch | Desktop web · Title, playback and episodes | Canonical title, episode list, playback action; sign-in, permission denial, expired grant, media unavailable and download denied variants | Screenshot comparison and actual grant behavior |
-| Mobile discovery | Mobile web and native · Discover | 390 px layout, filters, cards, navigation and loading/empty/error variants | 320 px reflow, RTL and long translated labels |
+| Mobile discovery | Mobile web and native · Discover | 390 px layout, filters, cards, navigation and loading/empty/error variants; separate 320 px reflow and Arabic RTL frames | Rendered-width and long translated-label review; RTL frame structure is drafted but still needs rendered review |
 | Mobile watch | Mobile web and native · Watch | 390 px video, episode list, playback action, sign-in/permission/expiry/media-unavailable/download-failed, buffering, interruption and download-progress variants | Captions, rotation and actual device behavior |
 | Mobile My List | Mobile web and native · My List | Saved titles, resume action, signed-out, empty, loading, service error, unavailable title and progress-restore failure variants | Screenshot comparison and API behavior |
 | Mobile account | Mobile web and native · Account | Account settings, verification pending/error/success, password error and session-revocation confirmation/error variants | Screenshot comparison and actual session behavior |
@@ -109,19 +111,19 @@ This audit is based on the checked-in draft at [design/aud-07-v0.3-draft.json](d
 
 #### Static facts
 
-- Main frame reference sizes are 1200 × 850 px for desktop and 390 × 844 px for phone. The 320 px breakpoint is not represented.
+- Main frame reference sizes are 1200 × 850 px for desktop and 390 × 844 px for phone. The draft now has a separate 320 × 844 px discovery frame; other screens still need 320 px review.
 - The schema includes five hit-area frames across the default journeys; neither those examples nor the new state drafts establish that every interactive control meets the touch-target requirement.
-- The draft uses the documented dark palette and type tokens. Contrast ratios are inferred from fills; text overflow, keyboard focus, zoom, reduced motion, screen-reader order and RTL behavior have not been visually or interactively validated.
+- The draft uses the documented dark palette and type tokens. Contrast ratios are inferred from fills; text overflow, keyboard focus, zoom, reduced motion, screen-reader order and RTL rendering have not been visually or interactively validated.
 - Artwork blocks remain neutral placeholders. No external or unapproved media should be added.
 
 #### P4-01 completion gate
 
-Run `pnpm design:audit` to check the v0.3 draft for required fields, unique IDs, supported node types, finite geometry, child bounds and expected frame inventory. This structural check does not inspect screenshots or determine visual/accessibility acceptance.
+Run `pnpm design:audit` to check the v0.4 draft for required fields, unique IDs, supported node types, finite geometry, child bounds and expected frame inventory. This structural check does not inspect screenshots or determine visual/accessibility acceptance.
 
-On AUD-07 v0.3 draft, the command reports 35 state-variant frames with the same seven default screens and five hit-area frames. Structural and inferred-contrast totals are recorded in STATE.md after the local audit; inferred ratios are not rendered contrast evidence.
+On AUD-07 v0.4 draft, the command checks 37 variant frames plus the seven default screens and five hit-area frames. Structural and inferred-contrast totals are recorded in STATE.md after the local audit; inferred ratios are not rendered contrast evidence.
 
 1. Reconnect the paired Figma plugin, inspect the current editable frames, and capture the desktop and each phone frame.
-2. Compare all 35 static state drafts against the canonical Figma source and capture screenshots for each affected journey; the drafts do not establish parity with the editable file.
+2. Compare all 37 state, 320 px and RTL drafts against the canonical Figma source and capture screenshots; the drafts do not establish parity with the editable file.
 3. Validate 320 px reflow, keyboard/focus, zoom, contrast, reduced motion, long localized labels and RTL order; record screenshots and resolved defects.
 4. Check native navigation insets, captions, rotation, interrupted playback and download failure separately on iOS and Android.
 5. Replace illustrative admin values with clearly identified design data and document the eventual API binding.
