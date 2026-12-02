@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const file = resolve(process.argv[2] ?? 'docs/design/aud-07-v0.1.json');
+const file = resolve(process.argv[2] ?? 'docs/design/aud-07-v0.2-draft.json');
 const allowedTypes = new Set(['frame', 'rectangle', 'text']);
 const errors = [];
 const ids = new Set();
@@ -10,6 +10,7 @@ const frames = [];
 const expectedScreenCount = 7;
 const expectedHitAreaCount = 5;
 const expectedPageCount = 1;
+const expectedStateVariantCount = 19;
 
 const contrastChecks = [];
 const contrastUnassessed = [];
@@ -158,10 +159,12 @@ if (!Array.isArray(document?.pages) || document.pages.length === 0) issue('$', '
 else if (document.pages.length !== expectedPageCount) issue('$', `expected ${expectedPageCount} page, found ${document.pages.length}`);
 else document.pages.forEach((page, index) => walk(page, `pages[${index}]`));
 
-const screens = frames.filter(frame => !frame.name.toLowerCase().includes('hit area'));
+const screens = frames.filter(frame => !frame.name.toLowerCase().includes('hit area') && !frame.name.toLowerCase().startsWith('state variant ·'));
+const stateVariants = frames.filter(frame => frame.name.toLowerCase().startsWith('state variant ·'));
 const hitAreas = frames.filter(frame => frame.name.toLowerCase().includes('hit area'));
 if (screens.length !== expectedScreenCount) issue('pages', `expected ${expectedScreenCount} main screens, found ${screens.length}`);
 if (hitAreas.length !== expectedHitAreaCount) issue('pages', `expected ${expectedHitAreaCount} hit-area frames, found ${hitAreas.length}`);
+if (stateVariants.length !== expectedStateVariantCount) issue('pages', `expected ${expectedStateVariantCount} state-variant frames, found ${stateVariants.length}`);
 
 const contrastPage = document?.pages?.[0];
 if (contrastPage) inspectContrast(contrastPage, 'pages[0]');
@@ -173,6 +176,7 @@ const result = {
   canvasNodeCount: ids.size - (document?.pages?.length ?? 0),
   mainScreens: screens.length,
   hitAreaFrames: hitAreas.length,
+  stateVariantFrames: stateVariants.length,
   errors,
   inferredContrast: {
     checks: contrastChecks.length,
