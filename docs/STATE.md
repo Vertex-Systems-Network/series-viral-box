@@ -18,7 +18,7 @@ Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Netwo
 
 **Verification:** `node scripts/audit-design-schema.mjs docs/design/aud-07-v0.5-draft.json` reports 861 canvas nodes, 7 default screens, 5 hit-area frames, 37 variants and 0 structural errors. It checks 60 explicitly named hit-area/action/input candidates; all 60 meet the 44 × 44 px geometry minimum. Its advisory diagnostic assessed 540 inferred schema-fill contrast pairs; all met configured thresholds. These are schema-level checks only. Catalog sync CI #174 and Media playback CI #134 passed on PR #40. Rendered touch regions, RTL and visual/accessibility acceptance remain open.
 
-**Next:** Compare all 37 state/layout variants with the canonical Figma source. The paired bridge returns HTTP 404, so screenshot, rendered RTL, responsive, accessibility and device checks remain open; P4-02/P5-01 stay gated on that acceptance. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
+**Next:** Compare all 37 state/layout variants with the canonical Figma source. The paired bridge returns HTTP 404, so screenshot, rendered RTL, responsive, accessibility and device checks remain open; P4-02/P5-01 stay gated on that acceptance. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
 ## Verified checkpoints
 
 | Area | Evidence |
