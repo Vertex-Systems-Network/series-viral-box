@@ -1,6 +1,6 @@
 # Current project handoff
 
-Code baseline is `main` at [`6f2950f`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/6f2950f4e3a13ac2ae630390b69ee16abe453e92), including P4-01 static audit (#29), schema validator (#30), contrast diagnostic (#32), AUD-07 drafts through v0.5 (#34, #35, #38, #40), plus P3-02 (#27), P3-01 (#26), P2-02 (#25), P2-01 (#24), and P1-02 (#23). Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. AI scheduling remains outside this implementation loop. The paired Figma bridge is unavailable, so only static design-schema checks can run.
+Code baseline is `main` at [`ddbe94c`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/ddbe94c44fce851dcb7b855997950b2832962695), including the P0-02 source registry audit merged in [PR #43](https://github.com/Vertex-Systems-Network/series-viral-box/pull/43), including P4-01 static audit (#29), schema validator (#30), contrast diagnostic (#32), AUD-07 drafts through v0.5 (#34, #35, #38, #40), plus P3-02 (#27), P3-01 (#26), P2-02 (#25), P2-01 (#24), and P1-02 (#23). Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. AI scheduling remains outside this implementation loop. The paired Figma bridge is unavailable, so only static design-schema checks can run.
 
 ## Completed: P3-02
 
@@ -31,7 +31,7 @@ Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Netwo
 
 ## P0-02 fixture-side audit
 
-A registry audit command is being added on branch `codex/p0-02-registry-audit`. It checks all registered identities against the required baseline, summarizes source origins and statuses, and surfaces repeated labels while preserving source-specific identities. The current audit baseline is 139 registered of 139 required, with no missing or unexpected identities; all 139 statuses remain `discovered`. These counts establish registry coverage only, not provider verification or live-source qualification. The separate authoritative inventory, documented rate limits, approved media and distribution-rights evidence are still absent, so P0-02 remains blocked.
+The registry audit command merged in [PR #43](https://github.com/Vertex-Systems-Network/series-viral-box/pull/43). It checks all registered identities against the required baseline, summarizes source origins and statuses, and surfaces repeated labels while preserving source-specific identities. The current audit baseline is 139 registered of 139 required, with no missing or unexpected identities; all 139 statuses remain `discovered`. These counts establish registry coverage only, not provider verification or live-source qualification. The separate authoritative inventory, documented rate limits, approved media and distribution-rights evidence are still absent, so P0-02 remains blocked.
 
 ## External blockers
 
