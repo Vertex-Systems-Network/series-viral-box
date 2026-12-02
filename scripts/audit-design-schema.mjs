@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const file = resolve(process.argv[2] ?? 'docs/design/aud-07-v0.4-draft.json');
+const file = resolve(process.argv[2] ?? 'docs/design/aud-07-v0.5-draft.json');
 const allowedTypes = new Set(['frame', 'rectangle', 'text']);
 const errors = [];
 const ids = new Set();
@@ -13,6 +13,7 @@ const expectedPageCount = 1;
 const expectedStateVariantCount = 37;
 
 const contrastChecks = [];
+const targetCandidates = [];
 const contrastUnassessed = [];
 
 function relativeLuminance(hex) {
@@ -117,6 +118,13 @@ function walk(node, path, parent = null) {
   if (Number.isFinite(node.width) && node.width <= 0) issue(path, 'width must be positive');
   if (Number.isFinite(node.height) && node.height <= 0) issue(path, 'height must be positive');
 
+  const lowerName = typeof node.name === 'string' ? node.name.toLowerCase() : '';
+  if (lowerName.includes('hit area') || lowerName.includes('action button') || lowerName.endsWith(' input')) {
+    const meetsMinimum = Number.isFinite(node.width) && Number.isFinite(node.height) && node.width >= 44 && node.height >= 44;
+    targetCandidates.push({ path, id: node.id, name: node.name, width: node.width, height: node.height, result: meetsMinimum ? 'pass' : 'review' });
+    if (!meetsMinimum) issue(path, 'named control target must be at least 44 × 44 px');
+  }
+
   if (parent?.type === 'frame' && geometryKeys.every(key => Number.isFinite(node[key]))) {
     if (node.x < 0 || node.y < 0 || node.x + node.width > parent.width || node.y + node.height > parent.height) {
       issue(path, `node exceeds parent frame bounds (${parent.name})`);
@@ -128,8 +136,6 @@ function walk(node, path, parent = null) {
     if (!isColor(node.fill)) issue(path, 'frame fill must be a six-digit hex color');
     if (!Array.isArray(node.children)) issue(path, 'frame children must be an array');
     frames.push(node);
-    if (node.name.toLowerCase().includes('hit area') &&
-        (node.width < 44 || node.height < 44)) issue(path, 'hit-area frame must be at least 44 × 44 px');
   } else if (node.type === 'rectangle') {
     if (!isColor(node.fill)) issue(path, 'rectangle fill must be a six-digit hex color');
   } else if (node.type === 'text') {
@@ -172,6 +178,7 @@ if (stateVariants.length !== expectedStateVariantCount) issue('pages', `expected
 const contrastPage = document?.pages?.[0];
 if (contrastPage) inspectContrast(contrastPage, 'pages[0]');
 const contrastReview = contrastChecks.filter(check => check.result === 'review');
+const targetReview = targetCandidates.filter(target => target.result === 'review');
 
 const result = {
   file,
@@ -181,6 +188,12 @@ const result = {
   hitAreaFrames: hitAreas.length,
   stateVariantFrames: stateVariants.length,
   errors,
+  targetGeometry: {
+    namedControlCandidates: targetCandidates.length,
+    meeting44pxMinimum: targetCandidates.length - targetReview.length,
+    below44pxMinimum: targetReview,
+    method: 'Checks geometry for nodes named hit area, action button or input; does not confirm rendered or complete touch regions.',
+  },
   inferredContrast: {
     checks: contrastChecks.length,
     passing: contrastChecks.length - contrastReview.length,

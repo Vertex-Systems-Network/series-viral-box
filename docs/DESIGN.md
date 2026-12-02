@@ -46,9 +46,9 @@ Open the [editable design](https://www.figma.com/design/SmjnJOpLjsoTvF5TCHaxNf/U
 - Keep viewer session and OAuth mutations same-origin, retain browser-bound callbacks and cookie behavior, and preserve the existing loopback admin boundary until production operator authentication is ready.
 
 
-### Responsive and RTL variants — v0.4 draft
+### Responsive, RTL and touch geometry — v0.5 draft
 
-The checked-in schema now includes 37 draft variants alongside the seven default journeys. v0.4 adds a 320 px discovery reflow and an Arabic RTL discovery layout to the 35 state variants from v0.3. These static drafts use the existing AUD-07 tokens and fixture visual language; they are not synced to the editable Figma source and have not received visual acceptance. RTL direction and text alignment are explicit schema annotations, but must still be checked in the rendered design.
+The checked-in schema now includes 37 draft variants alongside the seven default journeys. v0.4 adds a 320 px discovery reflow and an Arabic RTL discovery layout to the 35 state variants from v0.3. v0.5 raises five desktop watch action targets from 42 px to 44 px and adds an audit for all explicitly named hit areas, action buttons and inputs. These static drafts use the existing AUD-07 tokens; they are not synced to the editable Figma source and have not received visual acceptance. RTL direction/alignment and touch geometry still require rendered review.
 
 - Web discovery · Loading
 - Web discovery · Empty
@@ -95,11 +95,11 @@ The structural audit also reports advisory WCAG contrast ratios for text whose s
 
 For this fixture schema, the audit evaluates stored foreground colors against inferred solid fills, using 4.5:1 for ordinary text and 3:1 for large text (24 px or 18.66 px bold). Verify actual screenshots and interactive states before acceptance.
 
-### Static coverage audit — AUD-07 v0.4 draft
+### Static coverage audit — AUD-07 v0.5 draft
 
-This audit is based on the checked-in draft at [design/aud-07-v0.4-draft.json](design/aud-07-v0.4-draft.json), not a live Figma inspection. It contains seven default journey frames, five hit-area frames and 35 appended state variants plus 320 px and RTL layout variants. The variants are static drafts; they do not replace the editable Figma source or visual QA.
+This audit is based on the checked-in draft at [design/aud-07-v0.5-draft.json](design/aud-07-v0.5-draft.json), not a live Figma inspection. It contains seven default journey frames, five hit-area frames and 35 appended state variants plus 320 px and RTL layout variants. The variants are static drafts; they do not replace the editable Figma source or visual QA.
 
-| Screen | Existing frame | Covered in v0.4 draft | Missing design states or validation |
+| Screen | Existing frame | Covered in v0.5 draft | Missing design states or validation |
 | --- | --- | --- | --- |
 | Web desktop discovery | Desktop web · Discover | Provider/locale filters, paged cards, title links; loading, empty, error and invalid-cursor variants | Long localized text; search behavior awaits an API contract |
 | Web desktop title/watch | Desktop web · Title, playback and episodes | Canonical title, episode list, playback action; sign-in, permission denial, expired grant, media unavailable and download denied variants | Screenshot comparison and actual grant behavior |
@@ -112,15 +112,15 @@ This audit is based on the checked-in draft at [design/aud-07-v0.4-draft.json](d
 #### Static facts
 
 - Main frame reference sizes are 1200 × 850 px for desktop and 390 × 844 px for phone. The draft now has a separate 320 × 844 px discovery frame; other screens still need 320 px review.
-- The schema includes five hit-area frames across the default journeys; neither those examples nor the new state drafts establish that every interactive control meets the touch-target requirement.
+- The validator checks 60 explicitly named hit-area, action-button and input candidates against the 44 × 44 px minimum. This does not confirm rendered hit regions or that every interactive control is represented.
 - The draft uses the documented dark palette and type tokens. Contrast ratios are inferred from fills; text overflow, keyboard focus, zoom, reduced motion, screen-reader order and RTL rendering have not been visually or interactively validated.
 - Artwork blocks remain neutral placeholders. No external or unapproved media should be added.
 
 #### P4-01 completion gate
 
-Run `pnpm design:audit` to check the v0.4 draft for required fields, unique IDs, supported node types, finite geometry, child bounds and expected frame inventory. This structural check does not inspect screenshots or determine visual/accessibility acceptance.
+Run `pnpm design:audit` to check the v0.5 draft for required fields, unique IDs, supported node types, finite geometry, child bounds, expected frame inventory, direction annotations, the 44 × 44 px minimum for explicitly named controls, and inferred contrast pairs. This structural check does not inspect screenshots or determine visual/accessibility acceptance.
 
-On AUD-07 v0.4 draft, the command checks 37 variant frames plus the seven default screens and five hit-area frames. Structural and inferred-contrast totals are recorded in STATE.md after the local audit; inferred ratios are not rendered contrast evidence.
+On AUD-07 v0.5 draft, the command checks 37 variant frames plus the seven default screens, five hit-area frames, and 60 explicitly named hit-area/action/input candidates. It reports named-target geometry separately from the structural and inferred-contrast totals; passing geometry is not rendered touch-target evidence.
 
 1. Reconnect the paired Figma plugin, inspect the current editable frames, and capture the desktop and each phone frame.
 2. Compare all 37 state, 320 px and RTL drafts against the canonical Figma source and capture screenshots; the drafts do not establish parity with the editable file.
