@@ -29,6 +29,10 @@ Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Netwo
 | Providers | Fixture sync only. Live candidate `reelfren/anamana` remains blocked on authoritative inventory, documented provider limits, approved media and distribution rights. |
 | Catalog contract | OpenAPI 3.1, generated browser/native clients, stable filter-bound cursors and contract drift CI merged in PR #23. |
 
+## P0-02 fixture-side audit
+
+A registry audit command is being added on branch `codex/p0-02-registry-audit`. It checks all registered identities against the required baseline, summarizes source origins and statuses, and surfaces repeated labels while preserving source-specific identities. The current audit baseline is 139 registered of 139 required, with no missing or unexpected identities; all 139 statuses remain `discovered`. These counts establish registry coverage only, not provider verification or live-source qualification. The separate authoritative inventory, documented rate limits, approved media and distribution-rights evidence are still absent, so P0-02 remains blocked.
+
 ## External blockers
 
 P0-02 needs authoritative inventory, documented rate limits, approved media and distribution-rights evidence. Actual Android/iOS device acceptance needs a runtime device or simulator. Fixture evidence cannot establish live rights.

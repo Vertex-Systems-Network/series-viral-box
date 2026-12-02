@@ -26,6 +26,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pnpm api:check
       - run: pnpm adapters:check
+      - run: pnpm sources:audit
       - run: pnpm test
       - run: pnpm --filter @series-viral-box/web build
         env:
