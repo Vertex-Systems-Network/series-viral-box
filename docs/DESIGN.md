@@ -16,7 +16,7 @@ The implemented catalog uses the existing fixture visual palette with dark surfa
 
 ## AUD-07 design v0.1
 
-Open the [editable design](https://www.figma.com/design/SmjnJOpLjsoTvF5TCHaxNf/Untitled?t=5wkiy2S14PG56uBf-0&localFileKey=LOCAL_a3f1c930-9aa5-4896-bbfd-2ca166655f79) and select **Series Viral Box · AUD-07 · v0.1**. The seven fixture frames use native editable layers. The imported source is preserved in [design/aud-07-v0.1.json](design/aud-07-v0.1.json). Figma Local inserted 203 nodes and the desktop Discover capture was inspected. Poster and player artwork areas use neutral color blocks pending owned or approved assets.
+Open the [editable design](https://www.figma.com/design/SmjnJOpLjsoTvF5TCHaxNf/Untitled?t=5wkiy2S14PG56uBf-0&localFileKey=LOCAL_a3f1c930-9aa5-4896-bbfd-2ca166655f79) and select **Series Viral Box · AUD-07 · v0.1**. The seven base fixture frames use native editable layers. The original imported source is preserved unchanged in [design/aud-07-v0.1.json](design/aud-07-v0.1.json) with 203 nodes. A separate [v0.2 state draft](design/aud-07-v0.2-draft.json) appends 19 static variants using the same tokens; these variants are not synced to Figma. Figma Local previously inserted the base frames and the desktop Discover capture was inspected. Poster and player artwork areas use neutral color blocks pending owned or approved assets.
 
 | Frame | Implementation contract |
 | --- | --- |
@@ -46,41 +46,65 @@ Open the [editable design](https://www.figma.com/design/SmjnJOpLjsoTvF5TCHaxNf/U
 - Keep viewer session and OAuth mutations same-origin, retain browser-bound callbacks and cookie behavior, and preserve the existing loopback admin boundary until production operator authentication is ready.
 
 
+### Static state variant set — v0.2 draft
+
+The checked-in schema now includes 19 authored state variants alongside the seven default journeys. These static drafts use the existing AUD-07 tokens and fixture visual language; they are not synced to the editable Figma source and have not received visual acceptance.
+
+- Web discovery · Loading
+- Web discovery · Empty
+- Web discovery · Error
+- Mobile discovery · Loading
+- Mobile discovery · Empty
+- Mobile discovery · Error
+- Watch · Sign-in required
+- Watch · Permission denied
+- Watch · Grant expired
+- Watch · Media unavailable
+- Watch · Download failed
+- My List · Signed out
+- My List · Empty
+- My List · Loading
+- Account · Verification pending
+- Account · Verification error
+- Account · Password error
+- Admin · Unauthorized
+- Admin · Source error
+
 ### Schema-based contrast diagnostic
 
 The structural audit also reports advisory WCAG contrast ratios for text whose solid background can be inferred from an earlier containing rectangle or its parent frame fill. This is a schema-level estimate: the source format has no opacity, blend, image-pixel or compositing model, so a reported pass cannot establish rendered contrast. Findings marked for review are diagnostic warnings, not structural errors. Unmapped text is listed as unassessed.
 
 For this fixture schema, the audit evaluates stored foreground colors against inferred solid fills, using 4.5:1 for ordinary text and 3:1 for large text (24 px or 18.66 px bold). Verify actual screenshots and interactive states before acceptance.
 
-### Static coverage audit — AUD-07 v0.1
+### Static coverage audit — AUD-07 v0.2 draft
 
-This audit is based on the checked-in schema at [design/aud-07-v0.1.json](design/aud-07-v0.1.json), not a live Figma inspection. It contains seven main screen frames and five hit-area frames. Each main frame currently represents a default state; the table separates screens already represented from state and validation gaps.
+This audit is based on the checked-in draft at [design/aud-07-v0.2-draft.json](design/aud-07-v0.2-draft.json), not a live Figma inspection. It contains seven default journey frames, five hit-area frames and 19 appended state variants. The variants are static drafts; they do not replace the editable Figma source or visual QA.
 
-| Screen | Existing frame | Covered in v0.1 | Missing design states or validation |
+| Screen | Existing frame | Covered in v0.2 draft | Missing design states or validation |
 | --- | --- | --- | --- |
-| Web desktop discovery | Desktop web · Discover | Provider/locale filters, paged cards, title links, search hit area | Loading, no results, API/network error, invalid cursor, long localized text; search behavior awaits an API contract |
+| Web desktop discovery | Desktop web · Discover | Provider/locale filters, paged cards, title links; loading, empty and error variants | Invalid cursor, long localized text; search behavior awaits an API contract |
 | Web desktop title/watch | Desktop web · Title, playback and episodes | Canonical title, episode list, playback hit area | Sign-in required, playback denied/expired, media unavailable, download denied/expired, retry/error |
-| Mobile discovery | Mobile web and native · Discover | 390 px layout, filters, cards and navigation | 320 px reflow, loading/empty/error variants, RTL and long translated labels |
-| Mobile watch | Mobile web and native · Watch | 390 px video, episode list and actions, playback hit area | Permission/expiry/media failure, buffering and interruption, captions, rotation, download progress/failure |
-| Mobile My List | Mobile web and native · My List | Saved titles and resume hit area | Signed-out, empty, loading/error, unavailable title and progress restore failure |
-| Mobile account | Mobile web and native · Account | Account settings and password-change hit area | Verification success/error/expired, password failure, session revocation confirmation/error |
-| Admin desktop | Admin desktop · Source health and asset status | Source-health and media-status layout | Authorized/denied/empty/error states; actual API data replacing illustrative rows and counts |
+| Mobile discovery | Mobile web and native · Discover | 390 px layout, filters, cards, navigation and loading/empty/error variants | 320 px reflow, RTL and long translated labels |
+| Mobile watch | Mobile web and native · Watch | 390 px video, episode list, playback action, sign-in/permission/expiry/media-unavailable and download-failed variants | Buffering and interruption, captions, rotation, download progress |
+| Mobile My List | Mobile web and native · My List | Saved titles, resume action, signed-out, empty and loading variants | Error, unavailable title and progress restore failure |
+| Mobile account | Mobile web and native · Account | Account settings, verification pending/error and password error variants | Verification success, session revocation confirmation/error |
+| Admin desktop | Admin desktop · Source health and asset status | Source-health layout, unauthorized and source-error variants | Empty state; actual API data replacing illustrative rows and counts |
 
 #### Static facts
 
 - Main frame reference sizes are 1200 × 850 px for desktop and 390 × 844 px for phone. The 320 px breakpoint is not represented.
-- The schema includes four 44 px hit-area examples, but that does not establish that every interactive control meets the touch-target requirement.
-- The file describes a dark palette and type tokens. Contrast, text overflow, keyboard focus, zoom, reduced motion, screen-reader order and RTL behavior have not been visually or interactively validated.
+- The schema includes five hit-area frames across the default journeys; neither those examples nor the new state drafts establish that every interactive control meets the touch-target requirement.
+- The draft uses the documented dark palette and type tokens. Contrast ratios are inferred from fills; text overflow, keyboard focus, zoom, reduced motion, screen-reader order and RTL behavior have not been visually or interactively validated.
 - Artwork blocks remain neutral placeholders. No external or unapproved media should be added.
 
 #### P4-01 completion gate
 
-Run `pnpm design:audit` to check the checked-in schema for required fields, unique IDs, supported node types, finite geometry, child bounds and the v0.1 frame inventory. This structural check does not inspect screenshots or determine visual/accessibility acceptance.
+Run `pnpm design:audit` to check the v0.2 draft for required fields, unique IDs, supported node types, finite geometry, child bounds and expected frame inventory. This structural check does not inspect screenshots or determine visual/accessibility acceptance.
 
-On AUD-07 v0.1, the command reports 203 canvas nodes, seven screens, five hit-area frames and zero structural errors.
+On AUD-07 v0.2 draft, the command reports 523 canvas nodes, seven default screens, five hit-area frames, 19 state-variant frames and zero structural errors. Its 326 inferred contrast pairs meet their configured thresholds; those inferred ratios are not rendered contrast evidence.
 
 1. Reconnect the paired Figma plugin, inspect the current editable frames, and capture the desktop and each phone frame.
-2. Add explicit loading, empty, error, sign-in-required, permission-denied, expired-grant and media-unavailable variants for affected journeys.
+2. Compare the 19 static state drafts against the canonical Figma source, add omitted variants such as desktop title/watch failures, My List errors and session-revocation outcomes, then capture state screenshots.
 3. Validate 320 px reflow, keyboard/focus, zoom, contrast, reduced motion, long localized labels and RTL order; record screenshots and resolved defects.
 4. Check native navigation insets, captions, rotation, interrupted playback and download failure separately on iOS and Android.
 5. Replace illustrative admin values with clearly identified design data and document the eventual API binding.
