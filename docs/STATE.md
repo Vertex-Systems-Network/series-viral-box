@@ -1,6 +1,6 @@
 # Current project handoff
 
-Baseline is `main` at [`8a2e5bb`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/8a2e5bb6b79adc3f0c6aa068b9ae70c4344bc201), including merged P4-01 static audit (#29), P3-02 (#27), P3-01 (#26), P2-02 (#25), P2-01 (#24), and P1-02 (#23). Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. AI scheduling remains outside this implementation loop. The paired Figma bridge is unavailable, so only static design-schema checks can run.
+Baseline is `main` at [`7ceb9bd`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/7ceb9bdd067c66782eb0a68b7c67c800ab881aaa), including P4-01 static audit (#29), schema validator (#30), contrast diagnostic (#32), v0.2 state draft (#34), and v0.3 state draft (#35), plus P3-02 (#27), P3-01 (#26), P2-02 (#25), P2-01 (#24), and P1-02 (#23). Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. AI scheduling remains outside this implementation loop. The paired Figma bridge is unavailable, so only static design-schema checks can run.
 
 ## Completed: P3-02
 
@@ -12,13 +12,13 @@ Merged in [PR #27](https://github.com/Vertex-Systems-Network/series-viral-box/pu
 
 ## In progress: P4-01
 
-Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Network/series-viral-box/pull/29). Structural schema validator merged in [PR #30](https://github.com/Vertex-Systems-Network/series-viral-box/pull/30), branch `codex/p4-01-schema-audit`, from main `ca49034`. Advisory inferred contrast diagnostics merged in [PR #32](https://github.com/Vertex-Systems-Network/series-viral-box/pull/32), squash commit `92b5aba`. A separate AUD-07 v0.2 draft adds 19 static state variants, merged in [PR #34](https://github.com/Vertex-Systems-Network/series-viral-box/pull/34), squash commit `22001fb`. PR #35 adds 16 more in the v0.3 draft; the v0.1 export and canonical Figma file remain unchanged.
+Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Network/series-viral-box/pull/29). Structural schema validator merged in [PR #30](https://github.com/Vertex-Systems-Network/series-viral-box/pull/30), branch `codex/p4-01-schema-audit`, from main `ca49034`. Advisory inferred contrast diagnostics merged in [PR #32](https://github.com/Vertex-Systems-Network/series-viral-box/pull/32), squash commit `92b5aba`. A separate AUD-07 v0.2 draft adds 19 static state variants, merged in [PR #34](https://github.com/Vertex-Systems-Network/series-viral-box/pull/34), squash commit `22001fb`. The v0.3 draft adds 16 more, merged in [PR #35](https://github.com/Vertex-Systems-Network/series-viral-box/pull/35), squash commit `7ceb9bd`. The v0.1 export and canonical Figma file remain unchanged.
 
 **Scope:** Audit the checked-in AUD-07 v0.1 schema against P4-01 screen/state, responsive, localization and accessibility acceptance. The live Figma plugin bridge currently returns HTTP 404, so this pass records static coverage only; no visual review or design acceptance is claimed.
 
 **Verification:** `pnpm design:audit docs/design/aud-07-v0.3-draft.json` reports 811 canvas nodes, 7 default screens, 5 hit-area frames, 35 state variants and 0 structural errors. Its advisory diagnostic assessed 511 inferred schema-fill contrast pairs; all met their configured thresholds. The background mapping is inferred from schema colors and geometry, not screenshot-verified. The v0.3 draft passed `node --check` and the local design audit; PR #35 CI is pending. This is not visual or accessibility acceptance.
 
-**Next:** Compare all 35 static state variants with the canonical Figma source after PR #35 CI. Complete screenshot, responsive, RTL, accessibility and device checks; reconnect the paired Figma bridge. No visual acceptance is claimed. P4-02/P5-01 remain gated on this final P4-01 design acceptance. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
+**Next:** Compare all 35 static state variants with the canonical Figma source, then complete screenshot, responsive, RTL, accessibility and device checks. The paired Figma bridge still returns HTTP 404. P4-02/P5-01 remain gated on visual acceptance; no design acceptance is claimed. P4-02/P5-01 remain gated on this final P4-01 design acceptance. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
 ## Verified checkpoints
 
 | Area | Evidence |
