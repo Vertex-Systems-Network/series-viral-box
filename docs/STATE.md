@@ -18,7 +18,7 @@ Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Netwo
 
 **Verification:** `pnpm design:audit` reports 203 canvas nodes, 7 main screens, 5 hit-area frames and 0 structural errors for AUD-07 v0.1. `git diff --check` passed. This is not visual or accessibility acceptance.
 
-**Next:** Reconnect the paired Figma bridge, add missing state variants, and complete screenshot, responsive, RTL, accessibility and device checks. P4-02/P5-01 remain gated on this final P4-01 design acceptance. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
+**Next:** The validator now includes an advisory schema-fill contrast diagnostic. Its ratios are inferred and need screenshot confirmation. Reconnect the paired Figma bridge, add missing state variants, and complete screenshot, responsive, RTL, accessibility and device checks. P4-02/P5-01 remain gated on this final P4-01 design acceptance. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
 ## Verified checkpoints
 
 | Area | Evidence |
