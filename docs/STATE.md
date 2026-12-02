@@ -1,6 +1,6 @@
 # Current project handoff
 
-Code baseline is `main` at [`ddbe94c`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/ddbe94c44fce851dcb7b855997950b2832962695), including the P0-02 source registry audit merged in [PR #43](https://github.com/Vertex-Systems-Network/series-viral-box/pull/43), including P4-01 static audit (#29), schema validator (#30), contrast diagnostic (#32), AUD-07 drafts through v0.5 (#34, #35, #38, #40), plus P3-02 (#27), P3-01 (#26), P2-02 (#25), P2-01 (#24), and P1-02 (#23). Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. AI scheduling remains outside this implementation loop. The paired Figma bridge is unavailable, so only static design-schema checks can run.
+Code baseline is `main` at [`ddbe94c`](https://github.com/Vertex-Systems-Network/series-viral-box/commit/ddbe94c44fce851dcb7b855997950b2832962695), including the P0-02 source registry audit merged in [PR #43](https://github.com/Vertex-Systems-Network/series-viral-box/pull/43) and P4-01 static audit (#29), schema validator (#30), contrast diagnostic (#32), AUD-07 drafts through v0.5 (#34, #35, #38, #40), plus P3-02 (#27), P3-01 (#26), P2-02 (#25), P2-01 (#24), and P1-02 (#23). Use [BACKLOG.md](BACKLOG.md) for status and [AUDIT.md](AUDIT.md) for acceptance gaps. AI scheduling remains outside this implementation loop. The paired Figma bridge is unavailable, so only static design-schema checks can run.
 
 ## Completed: P3-02
 
