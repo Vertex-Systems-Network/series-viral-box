@@ -72,6 +72,27 @@ test('Nest preserves fixture API responses and Next renders the catalog journey'
     const searchedHtml = await searchedPage.text();
     assert.match(searchedHtml, /Second Series/);
     assert.doesNotMatch(searchedHtml, /The Missing Reel/);
+    if (process.env.CATALOG_UI_BROWSER === '1') {
+      const { chromium } = await import('playwright');
+      const browser = await chromium.launch({ headless: true });
+      try {
+        const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
+        await page.goto(site + '/', { waitUntil: 'networkidle' });
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Skip to content');
+        await page.keyboard.press('Enter');
+        assert.equal(await page.evaluate(() => location.hash), '#main-content');
+        await page.getByRole('searchbox', { name: 'Search titles' }).fill('Second Series');
+        await page.getByRole('button', { name: 'Search series' }).click();
+        await page.waitForLoadState('networkidle');
+        assert.equal(await page.getByRole('link', { name: 'Second Series' }).count(), 1);
+        assert.equal(await page.getByRole('link', { name: 'The Missing Reel' }).count(), 0);
+        const width = await page.evaluate(() => document.documentElement.scrollWidth);
+        assert.ok(width <= 320, 'catalog must not overflow a 320 px viewport');
+      } finally {
+        await browser.close();
+      }
+    }
     const details = await fetch(site + '/title?source=fixture&locale=en&id=demo-series');
     assert.equal(details.status, 200);
     assert.match(await details.text(), /First Cut/);
