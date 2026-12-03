@@ -64,14 +64,14 @@ Issue grants after checking session, viewer status, episode access, territory, d
 | P1 | Migrations and shared catalog API | Clean database and seeded upgrade pass. Provider filters, pagination and client contract verified. |
 | P2 | Durable provider imports and coverage | Backfill, retry, checkpoint, delta, drift and partial-scan cases verified. Per-source coverage reporting shows gaps. |
 | P3 | Media ingestion and grants | Validate storage, rendition and publication. Verify entitlement, failure recovery, blob playback and scoped download. |
-| P4 | Design and web/admin | Design AI finalizes responsive screens, tokens and states. Review web and admin against the spec with browser evidence. |
+| P4 | Basic website first, visual design later | Complete the public catalog UI (search, filters, title details and episode lists) against the shared API, then fixture media and admin pages. Verify responsive behavior and keyboard use. Figma visual polish is a later acceptance and does not gate the basic website. |
 | P5 | Native mobile | Verify catalog, session, playback, resume and supported download behavior on iOS and Android. |
 | P6 | Live pilot and release readiness | One complete licensed series passes live sync, new episode update, playback, download where eligible, backup restore and rollback. |
 | P7 | Provider expansion | Qualify each connector, preserve required providers and variants, reconcile episode coverage and track ongoing changes. |
 
 ## 8. Execution order
 
-Open [STATE.md](STATE.md) for the active claim and exact resume command. Use [BACKLOG.md](BACKLOG.md) as the sole status and dependency authority. After a checkpoint, commit test evidence and select the next ready in-scope task. Continue independent fixture work when live provider credentials, distribution scope or device tooling are unavailable. Keep production acceptance and device evidence separate from fixture and bundle verification.
+Open [STATE.md](STATE.md) for the active claim and exact resume command. Use [BACKLOG.md](BACKLOG.md) as the sole status and dependency authority. For P4, implement usable basic web flows before visual redesign; do not gate functional catalog work on Figma availability. After a checkpoint, commit test evidence and select the next ready in-scope task. Continue independent fixture work when live provider credentials, distribution scope or device tooling are unavailable. Keep production acceptance and device evidence separate from fixture and bundle verification.
 
 ## 9. Agent execution and handoff
 
