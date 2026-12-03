@@ -38,11 +38,12 @@ Inspect source health with `SELECT * FROM catalog_source_health ORDER BY source;
 
 ## Read the local catalog
 
-Start `node apps/worker/media-admin.mjs` with DATABASE_URL and MEDIA_ADMIN_TOKEN after initializing the schema. The loopback service provides read-only endpoints:
+Start `node apps/worker/media-admin.mjs` with DATABASE_URL and MEDIA_ADMIN_TOKEN after initializing the schema. The catalog/viewer service provides read-only catalog endpoints. The separate loopback media-admin service provides authenticated operations endpoints:
 
 - `GET /v1/providers` lists source keys present in the database.
 - `GET /v1/titles?source=fixture&locale=en&limit=20` lists titles. Pass the returned nextCursor with the same filters to continue.
 - `GET /v1/titles/demo-series?source=fixture&locale=en` returns a title and its episodes. The older `GET /v1/title?source=fixture&locale=en&id=demo-series` route remains available for fixture clients.
+- `GET /admin/catalog/health` reports recent sync health, `GET /admin/catalog/assets` lists safe asset status metadata, and `POST /admin/catalog/resync?source=fixture` requests a configured source sync.
 
 The catalog API contract is OpenAPI 3.1 at `apps/api/openapi/catalog-v1.json`. Browser and native clients are generated from its operations and schemas. After changing the contract, run `pnpm api:generate`; `pnpm api:check` verifies generated files are current. List cursors are opaque and must be sent with the same `source` and `locale` filters that produced them.
 
@@ -53,11 +54,11 @@ For the loopback fixture demo, set `ENABLE_FIXTURE_DEMO=1` alongside `MEDIA_SIGN
 
 ## Run the Next.js and NestJS catalog slice
 
-After fixture sync, start the NestJS viewer API with `DATABASE_URL=... pnpm --filter @series-viral-box/api start`. It defaults to loopback port 3103. In another terminal run `pnpm --filter @series-viral-box/web dev` and open http://127.0.0.1:3000. Use `CATALOG_API_PORT` and the Next server's `CATALOG_API_URL` to select another local upstream. The web slice lists and filters titles, pages through results, and shows episode metadata.
+After fixture sync, start the NestJS viewer API with `DATABASE_URL=... pnpm --filter @series-viral-box/api start`. It defaults to loopback port 3103. In another terminal run `pnpm --filter @series-viral-box/web dev` and open http://127.0.0.1:3000. Use `CATALOG_API_PORT` and the Next server's `CATALOG_API_URL` to select another local upstream. The web slice lists and filters titles, pages through results, shows episode metadata, and exposes rights-gated fixture Watch/Download actions on fixture titles.
 
 Run `pnpm --filter @series-viral-box/web build` and `node --test scripts/platform-parity.test.mjs` to exercise the built web app, NestJS transport and seeded catalog. The NestJS service also exposes the existing fixture viewer at `/catalog`. It uses the same account, OAuth, library and fixture-media handlers as the loopback worker. To test viewer playback, configure `ENABLE_FIXTURE_DEMO=1`, `FIXTURE_MEDIA_DIR`, and `MEDIA_SIGNING_KEY` as in [MEDIA.md](docs/MEDIA.md), and open the catalog on the NestJS origin. The Chromium fixture smoke now exercises this transport. Admin operations remain on the separate loopback media-admin service.
 
-For a same-origin fixture, set `VIEWER_PUBLIC_ORIGIN=http://127.0.0.1:3000` on Next.js and `AUTH_PUBLIC_ORIGIN=http://127.0.0.1:3000` on NestJS. Keep `CATALOG_API_URL` set to the private NestJS origin. Open `/catalog` on the Next.js origin. Next.js forwards the viewer APIs, fixture watch page and signed media while preserving origin, cookies and range semantics. Configure an HTTPS public origin and real credentials for live OAuth. The operator interface is served separately by the loopback media-admin process. After building Next.js, run `node scripts/fixture-watch-smoke.mjs --next` to verify playback, progress and account recovery through the combined transport.
+For a same-origin fixture, set `VIEWER_PUBLIC_ORIGIN=http://127.0.0.1:3000` on Next.js and `AUTH_PUBLIC_ORIGIN=http://127.0.0.1:3000` on NestJS. Keep `CATALOG_API_URL` set to the private NestJS origin. Set `MEDIA_ADMIN_ORIGIN=http://127.0.0.1:3101` on Next.js to enable `/admin/catalog`; operators enter the media admin token for authenticated source health, resync, and asset status requests. Admin proxying accepts only the loopback HTTP media-admin origin and only the catalog health/assets/resync routes. The token stays in page memory and is sent only to the same-origin admin API proxy. Open `/catalog` on the Next.js origin. Next.js forwards the viewer APIs, fixture watch page and signed media while preserving origin, cookies and range semantics. Configure an HTTPS public origin and real credentials for live OAuth. After building Next.js, run `node scripts/fixture-watch-smoke.mjs --next` to verify playback, progress and account recovery through the combined transport.
 
 
 ## Native fixture API contract

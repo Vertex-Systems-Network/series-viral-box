@@ -27,6 +27,7 @@ const deliverMail = (email, link, purpose = 'reset') => {
 let app;
 let web;
 let server;
+let adminServer;
 let browser;
 try {
   const input = join(root, 'input.mp4');
@@ -36,6 +37,13 @@ try {
   const { directory } = JSON.parse(stdout);
   await migrateCatalog(db);
   await syncCatalog(db, JSON.parse(await readFile(new URL('../apps/worker/fixture.json', import.meta.url))));
+  await db.query(
+    `INSERT INTO episode_distribution_rights
+     (source, title_id, locale, episode_id, territory, revision, playback_allowed,
+      rehost_allowed, download_allowed, effective_from, effective_until, evidence_ref)
+     VALUES ('fixture', 'demo-series', 'en', 'demo-1', '*', 'smoke-v1', true, true, true,
+             now() - interval '1 minute', now() + interval '1 day', 'local fixture smoke grant')`,
+  );
   const storage = localFixtureStorage(root);
   const prefix = await publishFixtureMedia(db, storage, directory, 'demo-series', 'en', 'demo-1') + '/';
   const grant = await media.sign({ bucket: storage.bucket, key: prefix + 'index.m3u8',
@@ -54,6 +62,28 @@ try {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     origin = 'http://127.0.0.1:' + server.address().port;
     process.env.VIEWER_PUBLIC_ORIGIN = origin;
+    adminServer = createServer((request, response) => {
+      if (request.headers.authorization !== 'Bearer admin-smoke-token') {
+        response.writeHead(401, { 'Content-Type': 'application/json' }).end('{"error":"unauthorized"}');
+        return;
+      }
+      if (request.url === '/admin/catalog/health') {
+        response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ sources: [
+          { source: 'fixture', status: 'succeeded', pages: 1, last_success_at: new Date().toISOString() },
+        ] }));
+      } else if (request.url === '/admin/catalog/assets') {
+        response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ assets: [
+          { source: 'fixture', titleId: 'demo-series', locale: 'en', episodeId: 'demo-1',
+            titleName: 'Demo Series', episodeNumber: 1, status: 'ready', availableAt: new Date().toISOString() },
+        ] }));
+      } else if (request.url === '/admin/catalog/resync?source=fixture' && request.method === 'POST') {
+        response.writeHead(200, { 'Content-Type': 'application/json' }).end('{"outcome":"completed"}');
+      } else {
+        response.writeHead(404).end();
+      }
+    });
+    await new Promise(resolve => adminServer.listen(0, '127.0.0.1', resolve));
+    process.env.MEDIA_ADMIN_ORIGIN = 'http://127.0.0.1:' + adminServer.address().port;
     env.AUTH_PUBLIC_ORIGIN = origin;
   }
   for (const path of ['/fixture-watch', '/fixture-watch/hls.js', '/fixture-watch/player.mjs',
@@ -71,6 +101,17 @@ try {
     const password = 'fixture-password';
     const requests = [];
     page.on('request', request => requests.push(request.url()));
+    if (process.argv.includes('--next')) {
+      await page.goto(origin + '/admin/catalog');
+      await page.getByLabel('Media admin token').fill('admin-smoke-token');
+      await page.getByRole('button', { name: 'Load status' }).click();
+      await page.getByRole('row', { name: /fixture succeeded/ }).waitFor();
+      await page.getByText('Demo Series', { exact: true }).waitFor();
+      await page.getByRole('button', { name: 'Resync' }).click();
+      await page.getByText('fixture sync completed.', { exact: true }).waitFor();
+      assert.ok(requests.every(url => !url.includes('admin-smoke-token')), 'Admin token must not appear in request URLs');
+      console.log('Chromium verified authenticated source status, asset status and resync through the Next admin proxy');
+    }
     await page.goto(origin + '/catalog');
     const selectTitle = () => page.locator('#titles button').first().click();
     const watch = () => page.getByRole('button', { name: /Watch First Cut/ }).click();
@@ -82,6 +123,18 @@ try {
     await dialog.getByRole('button', { name: 'Register' }).click();
     await page.waitForURL('**/fixture-watch#*');
     await page.waitForFunction(() => document.querySelector('video').readyState >= 2);
+    if (process.argv.includes('--next')) {
+      await page.goto(origin + '/title?' + new URLSearchParams({ source: 'fixture', id: 'demo-series', locale: 'en' }));
+      await page.getByRole('button', { name: 'Watch' }).click();
+      await page.waitForURL('**/fixture-watch#*');
+      await page.waitForFunction(() => document.querySelector('video').readyState >= 2);
+      await page.goto(origin + '/title?' + new URLSearchParams({ source: 'fixture', id: 'demo-series', locale: 'en' }));
+      const downloadReady = page.waitForEvent('download');
+      await page.getByRole('button', { name: 'Download' }).click();
+      const download = await downloadReady;
+      assert.equal(download.suggestedFilename(), 'episode.mp4');
+      console.log('Chromium verified the Next title page grants playback and downloads fixture media under active rights');
+    }
     const saved = page.waitForResponse(response => response.url().includes('/v1/me/progress?') &&
       response.request().method() === 'PUT' && response.ok() && new URL(response.url()).searchParams.get('position') === '1');
     await page.locator('video').evaluate(video => {
@@ -157,6 +210,7 @@ try {
 } finally {
   await browser?.close();
   if (server) await new Promise(resolve => server.close(resolve));
+  if (adminServer) await new Promise(resolve => adminServer.close(resolve));
   await web?.close();
   await app?.close();
   await db.close();

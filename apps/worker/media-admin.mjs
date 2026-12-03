@@ -22,7 +22,7 @@ const port = Number(MEDIA_ADMIN_PORT);
 const server = createServer(async (incoming, outgoing) => {
   try {
     const url = new URL(incoming.url, 'http://localhost');
-    if (['/admin/catalog/health', '/admin/catalog/resync'].includes(url.pathname)) {
+    if (['/admin/catalog/health', '/admin/catalog/assets', '/admin/catalog/resync'].includes(url.pathname)) {
       const request = new Request(url, { method: incoming.method, headers: incoming.headers });
       const response = await adminCatalogSyncResponse(db, request, MEDIA_ADMIN_TOKEN,
         syncAdapters, process.env.MEDIA_ADMIN_ACTOR);
