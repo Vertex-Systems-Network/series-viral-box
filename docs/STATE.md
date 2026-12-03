@@ -26,7 +26,7 @@ Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Netwo
 
 ## In progress: P4-03
 
-Claimed in [PR #50](https://github.com/Vertex-Systems-Network/series-viral-box/pull/50), branch `codex/p4-03-playback-admin-ui`, from `main` at `a15c169`.
+Claimed in [PR #50](https://github.com/Vertex-Systems-Network/series-viral-box/pull/50), branch `codex/p4-03-playback-admin-ui`, from `main` at `a15c169`. Implementation checkpoint: `41b5651`.
 
 **Scope:** Added rights-gated Watch/Download actions to fixture episode details, an authenticated operations page at `/admin/catalog`, a loopback-only Next.js admin proxy for source health/resync and asset inventory, and an asset status response that omits storage bucket/prefix/checksum values.
 

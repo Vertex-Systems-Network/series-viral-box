@@ -38,11 +38,12 @@ Inspect source health with `SELECT * FROM catalog_source_health ORDER BY source;
 
 ## Read the local catalog
 
-Start `node apps/worker/media-admin.mjs` with DATABASE_URL and MEDIA_ADMIN_TOKEN after initializing the schema. The loopback service provides read-only endpoints:
+Start `node apps/worker/media-admin.mjs` with DATABASE_URL and MEDIA_ADMIN_TOKEN after initializing the schema. The catalog/viewer service provides read-only catalog endpoints. The separate loopback media-admin service provides authenticated operations endpoints:
 
 - `GET /v1/providers` lists source keys present in the database.
 - `GET /v1/titles?source=fixture&locale=en&limit=20` lists titles. Pass the returned nextCursor with the same filters to continue.
 - `GET /v1/titles/demo-series?source=fixture&locale=en` returns a title and its episodes. The older `GET /v1/title?source=fixture&locale=en&id=demo-series` route remains available for fixture clients.
+- `GET /admin/catalog/health` reports recent sync health, `GET /admin/catalog/assets` lists safe asset status metadata, and `POST /admin/catalog/resync?source=fixture` requests a configured source sync.
 
 The catalog API contract is OpenAPI 3.1 at `apps/api/openapi/catalog-v1.json`. Browser and native clients are generated from its operations and schemas. After changing the contract, run `pnpm api:generate`; `pnpm api:check` verifies generated files are current. List cursors are opaque and must be sent with the same `source` and `locale` filters that produced them.
 
