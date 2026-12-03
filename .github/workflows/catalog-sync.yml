@@ -28,6 +28,7 @@ jobs:
       - run: pnpm adapters:check
       - run: pnpm sources:audit
       - run: pnpm test
+      - run: pnpm test:continuation
       - run: pnpm --filter @series-viral-box/web build
         env:
           NEXT_TELEMETRY_DISABLED: '1'

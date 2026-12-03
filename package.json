@@ -11,6 +11,7 @@
     "adapters:check": "node scripts/check-adapter-contract.mjs",
     "design:audit": "node scripts/audit-design-schema.mjs",
     "test": "node --test apps/worker/*.test.mjs",
+    "test:continuation": "node --test scripts/continuation.test.mjs",
     "sync:fixture": "node apps/worker/run.mjs",
     "media:ingest:fixture": "node scripts/ingest-fixture-media.mjs",
     "sources:audit": "node scripts/source-registry-audit.mjs data/source-registry.json data/required-sources.json"
