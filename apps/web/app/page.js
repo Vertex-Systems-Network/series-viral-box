@@ -38,7 +38,7 @@ export default async function CatalogPage({ searchParams }) {
         <button type="submit">Search series</button>
       </form>
       {!result || result.status >= 500 ? <p className="notice" role="status">The catalog is temporarily unavailable. Please try again.</p>
-        : result.status === 400 ? <p className="notice" role="status">This page link is no longer valid. <a href={'/?' + query}>Start again</a>.</p>
+        : result.status === 400 ? <p className="notice" role="status">Invalid page link is no longer valid. <a href={'/?' + query}>Start again</a>.</p>
         : result.data.titles.length ? <ul className="titles" aria-label="Series results">
           {result.data.titles.map(title => <li key={JSON.stringify([title.source, title.id, title.locale])}>
             <a className="title-link" href={titleLink(title)}>{title.name}</a>
