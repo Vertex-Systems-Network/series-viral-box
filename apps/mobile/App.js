@@ -368,6 +368,7 @@ function CatalogScreen({ client, fixtureClient, route, navigate, goToCatalog }) 
           </View>}
           {!!playbackStatus && <Notice tone="error">{playbackStatus}</Notice>}
           {savedPosition !== null && <Notice>Progress saved at {savedPosition}s.</Notice>}
+          {detail.title.source !== 'fixture' && <Notice>Playback is not available for this source yet.</Notice>}
           {detail.title.episodes.length === 0
             ? <Notice>No episodes are available for this title yet.</Notice>
             : detail.title.episodes.map(episode => (
