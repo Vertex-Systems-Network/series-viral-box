@@ -44,7 +44,11 @@ Claimed on branch `codex/p5-01-native-catalog`; draft PR #53 will track native n
 
 **Acceptance:** Android and iOS JS bundle exports; accessible catalog loading, empty, error/retry, search/filter, detail and episode-list states; tests for API requests, navigation and title identity. No live provider or rights changes, production auth, or migrations.
 
-**Next:** Build the separate Expo app shell and native catalog/detail flow, then verify bundles and focused tests. Device/emulator visual acceptance remains later.
+**Implementation:** Added the standalone Expo app shell, shared catalog API integration, provider filters, search, paginated results, title details and episode lists. The previous playback fixture app remains separate.
+
+**Verification:** `npm ci`, `npm test` (5/5), and `npm run bundle` in `apps/mobile` passed; Android and iOS bundles exported. `npm ci` and `npm run bundle` in `tools/expo-fixture` also passed, confirming the existing device harness still exports. `git diff --check` passed. Exact-head GitHub Actions is pending. No emulator/device visual acceptance was run; that remains deferred to the final UI pass.
+
+**Next:** Review exact-head Expo fixture workflow (which now exports both apps), fix any CLI/CI failures, and continue native catalog interaction coverage. Device/emulator visual acceptance remains later.
 
 **Next:** P4-01 visual acceptance remains the next phase track, but screenshot/rendered RTL/responsive/accessibility/device acceptance is blocked until the paired Figma bridge is available. P0-02 remains blocked on authoritative inventory, limits, approved media and rights. No unblocked implementation task is currently identified in this backlog.
 ## Verified checkpoints

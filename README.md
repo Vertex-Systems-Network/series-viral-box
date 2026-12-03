@@ -68,6 +68,10 @@ For a same-origin fixture, set `VIEWER_PUBLIC_ORIGIN=http://127.0.0.1:3000` on N
 
 The NestJS fixture can issue a native session directly on loopback when both `ENABLE_NATIVE_FIXTURE=1` and `ENABLE_FIXTURE_DEMO=1` are set. Use `createNativeFixtureClient` in `apps/mobile/native-fixture-client.mjs`. Its token stays in memory, expires after one hour, and is revoked on logout. The server stores a domain-separated token hash so browser and native session credentials are isolated. The Next.js public viewer proxy excludes these paths.
 
+## Native catalog app (P5-01)
+
+The first Expo catalog app lives in `apps/mobile`, separately from the playback device fixture. From that directory run `npm ci`, `npm test`, and `npm run bundle` to export Android and iOS JavaScript bundles. It uses the shared generated catalog client and supports provider filtering, title search, source-specific title details, and episode lists. Playback and download are tracked separately under P5-02. Set `EXPO_PUBLIC_CATALOG_API_ORIGIN` to the NestJS API origin when it differs from the defaults (`http://localhost:3103` for iOS and `http://10.0.2.2:3103` for an Android emulator). Android cleartext is disabled by default; set `EXPO_DEV_ALLOW_CLEARTEXT=1` only for a local HTTP development build. Final Figma matching and visual signoff are deferred until functional UI work is complete.
+
 
 ## Expo device fixture
 
