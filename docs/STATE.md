@@ -80,6 +80,8 @@ Claimed on branch `codex/p5-02-native-playback`, stacked on P5-01 branch `codex/
 
 **Acceptance:** Signed-out playback prompts for sign-in; only fixture episodes on loopback can get fixture grants; playback resumes and saves progress on interruption/exit; unavailable, expired-session and rights-denied states recover clearly. Preserve Android/iOS bundle exports and existing harness. Persistent/offline downloads remain disabled pending the native offline policy.
 
-**Current:** Draft claim only; implementation not yet started. No production auth, provider rights, or media scope changes. Figma visual matching and device visual signoff stay at the end.
+**Implementation:** Added fixture-only Watch actions to native episode rows, sign-in recovery, loopback-only grants, HLS playback controls, server-side resume, periodic progress saves, save-on-pause/background/exit, grant retry and expired-session recovery. Persistent/offline downloads remain disabled.
 
-**Next:** Implement the player and progress lifecycle, add contract/state coverage, run mobile checks and CI. Ask for the offline download policy before enabling on-device retention.
+**Verification:** `npm test --prefix apps/mobile` passes 9/9; `npm run bundle --prefix apps/mobile` exports Android and iOS. `pnpm install --frozen-lockfile --lockfile-only` and `git diff --check` pass. Exact-head CI is pending. No emulator/device playback or interruption test has been run; that remains separate from JS bundle verification.
+
+**Next:** Verify exact-head Expo fixture, Catalog sync and Media playback CI, then review P5-02. The offline download policy remains open, so do not enable on-device retention. Figma visual matching remains the final UI pass.
