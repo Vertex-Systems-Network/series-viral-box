@@ -55,6 +55,8 @@ function Notice({ children, tone = 'neutral' }) {
 
 function NativePlayer({ playback, statusMessage, onSave, onAuthenticate, onClose, onRetry }) {
   const initialPosition = useRef(playback.positionSeconds);
+  const onSaveRef = useRef(onSave);
+  onSaveRef.current = onSave;
   const player = useVideoPlayer({ uri: playback.grant.url, contentType: 'hls' }, instance => {
     instance.timeUpdateEventInterval = 15;
   });
@@ -70,13 +72,13 @@ function NativePlayer({ playback, statusMessage, onSave, onAuthenticate, onClose
 
   const saveCurrentPosition = useCallback(() => {
     const position = safePlaybackPosition(player.currentTime);
-    if (position !== null) onSave(position);
-  }, [onSave, player]);
+    if (position !== null) onSaveRef.current(position);
+  }, [player]);
 
   useEventListener(player, 'timeUpdate', ({ currentTime: position }) => {
     currentTime.current = position;
     const safePosition = safePlaybackPosition(position);
-    if (safePosition !== null) onSave(safePosition);
+    if (safePosition !== null) onSaveRef.current(safePosition);
   });
   useEventListener(player, 'playingChange', ({ isPlaying }) => {
     if (!isPlaying) saveCurrentPosition();
@@ -91,10 +93,10 @@ function NativePlayer({ playback, statusMessage, onSave, onAuthenticate, onClose
     return () => {
       subscription.remove();
       const position = safePlaybackPosition(currentTime.current || player.currentTime);
-      if (position !== null) onSave(position);
+      if (position !== null) onSaveRef.current(position);
       player.pause();
     };
-  }, [onSave, player, saveCurrentPosition]);
+  }, [player, saveCurrentPosition]);
 
   return (
     <ScrollView contentContainerStyle={styles.page}>
