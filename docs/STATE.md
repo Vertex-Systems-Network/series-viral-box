@@ -24,15 +24,15 @@ Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Netwo
 
 **Next:** Compare all 37 state/layout variants with the canonical Figma source. The paired bridge returns HTTP 404, so screenshot, rendered RTL, responsive, accessibility and device checks remain open; P4-02/P5-01 stay gated on that acceptance. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
 
-## In progress: P4-03
+## In review: P4-03
 
-Claimed in [PR #50](https://github.com/Vertex-Systems-Network/series-viral-box/pull/50), branch `codex/p4-03-playback-admin-ui`, from `main` at `a15c169`. Implementation checkpoint: `41b5651`.
+Submitted in [PR #50](https://github.com/Vertex-Systems-Network/series-viral-box/pull/50), branch `codex/p4-03-playback-admin-ui`, from `main` at `a15c169`. Implementation checkpoint: `41b5651`; handoff update: `ac4684e`.
 
 **Scope:** Added rights-gated Watch/Download actions to fixture episode details, an authenticated operations page at `/admin/catalog`, a loopback-only Next.js admin proxy for source health/resync and asset inventory, and an asset status response that omits storage bucket/prefix/checksum values.
 
-**Verification:** `pnpm test` passed (42 worker tests); `node --test apps/web/app/admin-proxy.test.mjs` passed (1 test); `pnpm api:check`, `pnpm adapters:check`, `pnpm --filter @series-viral-box/web build`, `git diff --check`, and `node scripts/fixture-watch-smoke.mjs --next --http-only` passed. The admin proxy test verifies route/method allowlists and that viewer cookies are not forwarded. Full browser smoke reached browser startup but was blocked because Playwright's bundled browser is absent and `/usr/bin/chromium` points to a missing `/usr/lib/chromium/chromium` binary.
+**Verification:** `pnpm test` passed (42 worker tests); `node --test apps/web/app/admin-proxy.test.mjs` passed (1 test); `pnpm api:check`, `pnpm adapters:check`, `pnpm --filter @series-viral-box/web build`, `git diff --check`, and `node scripts/fixture-watch-smoke.mjs --next --http-only` passed. The admin proxy test verifies route/method allowlists and that viewer cookies are not forwarded. GitHub Actions Media playback run [#181](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47184294308) and Catalog sync run [#221](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47184294384) passed on `ac4684e`; Media playback includes the full Playwright browser smoke for the Next.js admin page and title playback/download actions. The local executor lacks a usable Chromium binary, but CI ran the complete browser acceptance.
 
-**Next:** Run `node scripts/fixture-watch-smoke.mjs --next --http-only` for the combined HTTP fixture path. Then rerun the full browser smoke when a usable Chromium executable is available; it includes the new admin and Next title-page actions. Keep P4-03 in progress until browser acceptance passes.
+**Next:** Complete the independent review of the admin API/proxy boundary, then merge PR #50. P4-03 remains In review until merge; P4-01 visual acceptance remains a separate open design track.
 ## Verified checkpoints
 
 | Area | Evidence |
