@@ -48,7 +48,7 @@ Implemented on branch `codex/p5-01-native-catalog`, PR #53. Functional UI develo
 
 **Verification:** `npm ci`, `npm test` (5/5), and `npm run bundle` in `apps/mobile` passed; Android and iOS bundles exported. `pnpm install --frozen-lockfile --lockfile-only` passed after adding the mobile workspace importer. Expo fixture `npm ci` and bundle passed. On the exact code head `3ed37fb`, GitHub Actions Expo fixture #12 passed for both app exports, Catalog sync #235 passed, and Media playback #195 passed (including Chromium smoke). `node scripts/generate-catalog-client.mjs --check`, Expo config (cleartext disabled by default), and `git diff --check` passed. No emulator/device visual acceptance was run; that remains deferred to the final UI pass.
 
-**Next:** P5-02 native playback/download is the next implementation track after PR #53 review. The plan still leaves native offline behavior as a product decision; use the existing episode/territory rights grants and do not cache downloads until that policy is resolved. Figma comparison and rendered visual signoff stay last.
+**Next:** P5-02 is being developed as a stacked change while PR #53 awaits review. Figma comparison and rendered visual signoff stay last.
 
 P4-01 visual acceptance remains deferred until functional UI development is complete. P0-02 remains blocked on authoritative inventory, limits, approved media and rights.
 ## Verified checkpoints
@@ -72,3 +72,14 @@ The official [Anamana app listing](https://play.google.com/store/apps/details?id
 ## External blockers
 
 P0-02 needs authoritative inventory, documented rate limits, approved media and distribution-rights evidence. Actual Android/iOS device acceptance needs a runtime device or simulator. Fixture evidence cannot establish live rights.
+
+
+## In progress: P5-02
+
+Claimed on branch `codex/p5-02-native-playback`, stacked on P5-01 branch `codex/p5-01-native-catalog`. The user directed that functional UI work continue before Figma. This pass integrates fixture-only signed-in playback and resume behavior into the catalog app, separate from the existing device fixture harness. The loopback-only fixture API and P3-02 episode/territory grants remain the boundary.
+
+**Acceptance:** Signed-out playback prompts for sign-in; only fixture episodes on loopback can get fixture grants; playback resumes and saves progress on interruption/exit; unavailable, expired-session and rights-denied states recover clearly. Preserve Android/iOS bundle exports and existing harness. Persistent/offline downloads remain disabled pending the native offline policy.
+
+**Current:** Draft claim only; implementation not yet started. No production auth, provider rights, or media scope changes. Figma visual matching and device visual signoff stay at the end.
+
+**Next:** Implement the player and progress lifecycle, add contract/state coverage, run mobile checks and CI. Ask for the offline download policy before enabling on-device retention.
