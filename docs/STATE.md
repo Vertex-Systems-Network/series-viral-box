@@ -48,7 +48,7 @@ Implemented on branch `codex/p5-01-native-catalog`, PR #53. Functional UI develo
 
 **Verification:** `npm ci`, `npm test` (5/5), and `npm run bundle` in `apps/mobile` passed; Android and iOS bundles exported. `pnpm install --frozen-lockfile --lockfile-only` passed after adding the mobile workspace importer. Expo fixture `npm ci` and bundle passed. On the exact code head `3ed37fb`, GitHub Actions Expo fixture #12 passed for both app exports, Catalog sync #235 passed, and Media playback #195 passed (including Chromium smoke). `node scripts/generate-catalog-client.mjs --check`, Expo config (cleartext disabled by default), and `git diff --check` passed. No emulator/device visual acceptance was run; that remains deferred to the final UI pass.
 
-**Next:** P5-02 is stacked on the merged P5-01 implementation; PR #53 merged as commit `2074ea6`. Figma comparison and rendered visual signoff stay last.
+**Next:** P5-01 and P5-02 functional implementations are merged. Figma comparison and rendered visual signoff remain deferred until no further functional task is ready.
 
 P4-01 visual acceptance remains deferred until functional UI development is complete. P0-02 remains blocked on authoritative inventory, limits, approved media and rights.
 ## Verified checkpoints
@@ -74,7 +74,7 @@ The official [Anamana app listing](https://play.google.com/store/apps/details?id
 P0-02 needs authoritative inventory, documented rate limits, approved media and distribution-rights evidence. Actual Android/iOS device acceptance needs a runtime device or simulator. Fixture evidence cannot establish live rights.
 
 
-## In progress: P5-02
+## Completed: P5-02
 
 Claimed on branch `codex/p5-02-native-playback`, stacked on merged P5-01 (`main`, PR #53, merge commit `2074ea6`). Functional UI work stays ahead of Figma. The native catalog app gains fixture-only signed-in playback and resume behavior, separate from the device fixture harness; loopback fixture sessions and P3-02 episode/territory grants remain the boundary.
 
@@ -82,6 +82,6 @@ Claimed on branch `codex/p5-02-native-playback`, stacked on merged P5-01 (`main`
 
 **Implementation:** Fixture-only Watch actions, sign-in recovery, loopback-only grants, HLS controls, server-side resume, periodic progress saves, save-on-pause/background/exit, grant retry and expired-session recovery. Added client session cleanup and a regression test so a rejected native session clears the stale bearer token. Stabilized the player save callback so progress-state renders do not run the player-unmount cleanup and pause playback. Offline downloads remain disabled.
 
-**Verification:** On code head `d4ca636`, `npm ci --prefix apps/mobile`, `npm test --prefix apps/mobile` (10/10), and `npm run bundle --prefix apps/mobile` passed; Android and iOS bundles exported. `pnpm install --frozen-lockfile --lockfile-only` and `git diff --check` passed. Exact PR head `3f89527` passed Expo fixture CI #21, Catalog sync CI #245 and Media playback CI #205, including Chromium fixture smoke. No emulator/device playback or interruption test has run; JS export and fixture CI do not establish native device acceptance.
+**Verification:** On code head `5dcbcc0`, `npm ci --prefix apps/mobile`, `npm test --prefix apps/mobile` (10/10), `npm run bundle --prefix apps/mobile` (Android and iOS), the frozen root pnpm lockfile check, and `git diff --check` passed. Exact-head Expo fixture CI [#23](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47216269394), Catalog sync CI [#247](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47216269369), and Media playback CI [#207](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47216269898) passed, including Chromium fixture smoke. PR #54 merged to `main` as `c37f072`. No emulator/device playback or interruption test has run; JS export and fixture CI do not establish native device acceptance.
 
-**Next:** PR #54 is updated with the lifecycle fix and all three exact-head CI workflows passed. Keep it open as a draft for device playback/interruption acceptance; continue functional implementation only when another dependency-ready task appears. No other ready functional task can proceed past P5-02; P6-01 remains blocked on a validated live source and rights. Keep offline retention disabled while policy is open. Once functional implementation is complete and device acceptance is available, do the Figma comparison and visual pass last.
+**Next:** P6-01 remains blocked until a live source and its metadata/media rights are validated. Native offline retention also remains disabled pending the product policy decision. There is no dependency-ready functional backlog item to start without crossing either blocker; keep Figma visual matching as the final UI pass.
