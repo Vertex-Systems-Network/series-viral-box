@@ -27,6 +27,7 @@ export function createNativeFixtureClient(base, transport = fetch) {
   return {
     ...catalog,
     async login(email, password) {
+      token = undefined;
       const data = await request('login', 'POST', { email, password });
       if (typeof data.token !== 'string' || !/^[a-f0-9]{64}$/.test(data.token) ||
           !Number.isFinite(Date.parse(data.expiresAt)) || typeof data.user?.id !== 'string') {
@@ -35,7 +36,14 @@ export function createNativeFixtureClient(base, transport = fetch) {
       token = data.token;
       return { user: data.user, expiresAt: data.expiresAt };
     },
-    session: () => request('session', 'GET'),
+    async session() {
+      try {
+        return await request('session', 'GET');
+      } catch (error) {
+        if (error.status === 401) token = undefined;
+        throw error;
+      }
+    },
     async logout() {
       try { await request('logout', 'POST'); }
       finally { token = undefined; }

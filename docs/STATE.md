@@ -22,7 +22,7 @@ Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Netwo
 
 **Verification:** `node scripts/audit-design-schema.mjs docs/design/aud-07-v0.5-draft.json` reports 861 canvas nodes, 7 default screens, 5 hit-area frames, 37 variants and 0 structural errors. It checks 60 explicitly named hit-area/action/input candidates; all 60 meet the 44 × 44 px geometry minimum. Its advisory diagnostic assessed 540 inferred schema-fill contrast pairs; all met configured thresholds. These are schema-level checks only. Catalog sync CI #174 and Media playback CI #134 passed on PR #40. Rendered touch regions, RTL and visual/accessibility acceptance remain open.
 
-**Next:** Figma comparison, rendered RTL, responsive, accessibility and device visual acceptance are deferred until functional UI development is complete. Static schema evidence is available for current implementation work. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
+**Next:** Figma comparison, rendered RTL, responsive, accessibility and device visual acceptance are deferred until functional UI development is complete. Static schema evidence is available for current implementation work. P0-02 remains blocked on authoritative inventory, documented limits, approved media and rights.
 
 ## Completed: P4-03 core
 
@@ -38,7 +38,7 @@ Merged in [PR #51](https://github.com/Vertex-Systems-Network/series-viral-box/pu
 
 **Verification:** `node --test apps/web/app/admin-proxy.test.mjs`, `pnpm --filter @series-viral-box/web build`, `node scripts/fixture-watch-smoke.mjs --next --http-only`, and `git diff --check` passed locally. GitHub Actions Media playback [#183](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47190758995) and Catalog sync [#223](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47190759143) passed on code commit `a43abfc`; Media playback completed the full Chromium browser smoke. The local executor lacks a usable Chromium binary.
 
-## In review: P5-01
+## Completed: P5-01
 
 Implemented on branch `codex/p5-01-native-catalog`, PR #53. Functional UI development proceeds before Figma matching; P4-01 screenshot/RTL/responsive/accessibility and device visual signoff stay at the end. The app reuses the generated catalog client and remains separate from the existing playback fixture harness. Playback/download are tracked in P5-02.
 
@@ -48,7 +48,7 @@ Implemented on branch `codex/p5-01-native-catalog`, PR #53. Functional UI develo
 
 **Verification:** `npm ci`, `npm test` (5/5), and `npm run bundle` in `apps/mobile` passed; Android and iOS bundles exported. `pnpm install --frozen-lockfile --lockfile-only` passed after adding the mobile workspace importer. Expo fixture `npm ci` and bundle passed. On the exact code head `3ed37fb`, GitHub Actions Expo fixture #12 passed for both app exports, Catalog sync #235 passed, and Media playback #195 passed (including Chromium smoke). `node scripts/generate-catalog-client.mjs --check`, Expo config (cleartext disabled by default), and `git diff --check` passed. No emulator/device visual acceptance was run; that remains deferred to the final UI pass.
 
-**Next:** P5-02 is being developed as a stacked change while PR #53 awaits review. Figma comparison and rendered visual signoff stay last.
+**Next:** P5-02 is stacked on the merged P5-01 implementation; PR #53 merged as commit `2074ea6`. Figma comparison and rendered visual signoff stay last.
 
 P4-01 visual acceptance remains deferred until functional UI development is complete. P0-02 remains blocked on authoritative inventory, limits, approved media and rights.
 ## Verified checkpoints
@@ -67,7 +67,7 @@ The registry audit command merged in [PR #43](https://github.com/Vertex-Systems-
 
 ## P0-02 live candidate evidence
 
-The official [Anamana app listing](https://play.google.com/store/apps/details?id=com.dreamtech.toontoon) identifies ANAMANA PTE LTD. Its [Terms of Service](https://anamana.com/terms) prohibit automated scraping/harvesting/indexing of Anamana Services and only grant personal, non-commercial viewing. The existing repository collector reads ReelFren, a separate third-party website. This official evidence is not authorization for ReelFren data reuse or for rehosting Anamana content. The rights gate is recorded as partial evidence; no scraping of Anamana's own Services is authorized by this plan. Inventory completeness, documented limits, approved media, and written metadata/media rights remain outstanding. No provider contact has been sent.
+The official [Anamana app listing](https://play.google.com/store/apps/details?id=com.dreamtech.toontoon) identifies ANAMANA PTE LTD. Its [Terms of Service](https://anamana.com/terms) prohibit automated scraping/harvesting/indexing of Anamana's Services and only grant personal, non-commercial viewing. The existing repository collector reads ReelFren, a separate third-party website. This official evidence is not authorization for ReelFren data reuse or for rehosting Anamana content. The rights gate is recorded as partial evidence; no scraping of Anamana's own Services is authorized by this plan. Inventory completeness, documented limits, approved media, and written metadata/media rights remain outstanding. No provider contact has been sent.
 
 ## External blockers
 
@@ -82,6 +82,6 @@ Claimed on branch `codex/p5-02-native-playback`, stacked on P5-01 branch `codex/
 
 **Implementation:** Added fixture-only Watch actions to native episode rows, sign-in recovery, loopback-only grants, HLS playback controls, server-side resume, periodic progress saves, save-on-pause/background/exit, grant retry and expired-session recovery. Persistent/offline downloads remain disabled.
 
-**Verification:** `npm test --prefix apps/mobile` passes 9/9; `npm run bundle --prefix apps/mobile` exports Android and iOS. `pnpm install --frozen-lockfile --lockfile-only` and `git diff --check` pass. Exact-head CI is pending. No emulator/device playback or interruption test has been run; that remains separate from JS bundle verification.
+**Verification:** `npm ci --prefix apps/mobile`, `npm test --prefix apps/mobile` (9/9), and `npm run bundle --prefix apps/mobile` export Android and iOS. Local mobile regression suite now passes 10/10 after stale session cleanup; Expo Android/iOS bundle and frozen root lockfile pass on commit `104288f`. Exact-head Expo fixture CI #19 passed, and Media playback CI #203 passed including Chromium smoke. Catalog sync CI #243 is still running on the previous P5-02 commit `f67b3de`; a push through local git failed because this executor has no GitHub credentials. The patch commit is local only and exact-head CI has not run yet. No emulator/device playback or interruption test has been run; that remains separate from JS bundle verification.
 
-**Next:** Verify exact-head Expo fixture, Catalog sync and Media playback CI, then review P5-02. The offline download policy remains open, so do not enable on-device retention. Figma visual matching remains the final UI pass.
+**Next:** Push commit `104288f` to `codex/p5-02-native-playback` using an authenticated GitHub path, confirm PR #54 and CI status, then continue with the next functional backlog item. Keep offline retention disabled while the product policy is open. Figma visual matching remains the final UI pass.
