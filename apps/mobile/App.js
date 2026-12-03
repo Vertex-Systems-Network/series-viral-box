@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useEvent, useEventListener } from 'expo';
+import { VideoView, useVideoPlayer } from 'expo-video';
 import {
+  AppState,
   ActivityIndicator,
   Pressable,
   RefreshControl,
@@ -13,9 +16,12 @@ import {
 } from 'react-native';
 import { createCatalogClient } from '../catalog-client/catalog-client.generated.mjs';
 import { catalogRouteReducer, initialCatalogRoute, titleIdentityKey } from './catalog-navigation.mjs';
+import { createNativeFixtureClient } from './native-fixture-client.mjs';
+import { episodeIdentity, playbackErrorMessage, safePlaybackPosition } from './native-playback.mjs';
 
 const defaultOrigin = Platform.OS === 'android' ? 'http://10.0.2.2:3103' : 'http://localhost:3103';
 const apiOrigin = process.env.EXPO_PUBLIC_CATALOG_API_ORIGIN || defaultOrigin;
+const fixtureOrigin = process.env.EXPO_PUBLIC_FIXTURE_ORIGIN || 'http://localhost:3103';
 const pageSize = 20;
 
 function useCatalogClient() {
@@ -47,7 +53,70 @@ function Notice({ children, tone = 'neutral' }) {
   return <Text accessibilityRole="text" style={[styles.notice, tone === 'error' && styles.errorNotice]}>{children}</Text>;
 }
 
-function CatalogScreen({ client, route, navigate, goToCatalog }) {
+function NativePlayer({ playback, statusMessage, onSave, onAuthenticate, onClose, onRetry }) {
+  const initialPosition = useRef(playback.positionSeconds);
+  const onSaveRef = useRef(onSave);
+  onSaveRef.current = onSave;
+  const player = useVideoPlayer({ uri: playback.grant.url, contentType: 'hls' }, instance => {
+    instance.timeUpdateEventInterval = 15;
+  });
+  const { status, error } = useEvent(player, 'statusChange', { status: player.status });
+  const currentTime = useRef(0);
+
+  useEffect(() => {
+    if (status !== 'readyToPlay') return;
+    if (initialPosition.current > 0) player.currentTime = initialPosition.current;
+    initialPosition.current = 0;
+    player.play();
+  }, [player, status]);
+
+  const saveCurrentPosition = useCallback(() => {
+    const position = safePlaybackPosition(player.currentTime);
+    if (position !== null) onSaveRef.current(position);
+  }, [player]);
+
+  useEventListener(player, 'timeUpdate', ({ currentTime: position }) => {
+    currentTime.current = position;
+    const safePosition = safePlaybackPosition(position);
+    if (safePosition !== null) onSaveRef.current(safePosition);
+  });
+  useEventListener(player, 'playingChange', ({ isPlaying }) => {
+    if (!isPlaying) saveCurrentPosition();
+  });
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextState => {
+      if (nextState === 'active') return;
+      saveCurrentPosition();
+      player.pause();
+    });
+    return () => {
+      subscription.remove();
+      const position = safePlaybackPosition(currentTime.current || player.currentTime);
+      if (position !== null) onSaveRef.current(position);
+      player.pause();
+    };
+  }, [player, saveCurrentPosition]);
+
+  return (
+    <ScrollView contentContainerStyle={styles.page}>
+      <ActionButton title="‹  Back to episode list" secondary onPress={onClose} />
+      <Text accessibilityRole="header" style={styles.title}>{playback.titleName}</Text>
+      <Text style={styles.meta}>{playback.episodeName}</Text>
+      <VideoView style={styles.video} player={player} nativeControls contentFit="contain" />
+      <Text accessibilityLiveRegion="polite" style={styles.muted}>
+        {status === 'readyToPlay' ? 'Playback ready' : status === 'error' ? playbackErrorMessage(error) : 'Loading playback…'}
+      </Text>
+      {!!statusMessage && <View style={styles.stack}>
+        <Notice tone="error">{statusMessage}</Notice>
+        {statusMessage.includes('session expired') && <ActionButton title="Sign in again" onPress={onAuthenticate} />}
+      </View>}
+      {status === 'error' && <ActionButton title="Retry playback" onPress={onRetry} />}
+    </ScrollView>
+  );
+}
+
+function CatalogScreen({ client, fixtureClient, route, navigate, goToCatalog }) {
   const [providers, setProviders] = useState([]);
   const [providerStatus, setProviderStatus] = useState('loading');
   const [providerRetry, setProviderRetry] = useState(0);
@@ -65,6 +134,17 @@ function CatalogScreen({ client, route, navigate, goToCatalog }) {
   const cursorRef = useRef(null);
   const [detailRetry, setDetailRetry] = useState(0);
   const detailVersion = useRef(0);
+  const [viewer, setViewer] = useState(null);
+  const [signInPrompt, setSignInPrompt] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [authStatus, setAuthStatus] = useState('');
+  const [pendingEpisode, setPendingEpisode] = useState(null);
+  const [playback, setPlayback] = useState(null);
+  const [playbackStatus, setPlaybackStatus] = useState('');
+  const [savedPosition, setSavedPosition] = useState(null);
+  const savingProgress = useRef(false);
+  const queuedProgress = useRef(null);
   const identity = route.screen === 'detail' ? route.identity : null;
   const identityKey = identity ? titleIdentityKey(identity) : '';
   const [detail, setDetail] = useState({ status: 'idle', title: null });
@@ -152,15 +232,128 @@ function CatalogScreen({ client, route, navigate, goToCatalog }) {
     return () => { request.abort(); };
   }, [client, identityKey, detailRetry]);
 
+  useEffect(() => {
+    setSignInPrompt(false);
+    setPendingEpisode(null);
+    setPlaybackStatus('');
+    setSavedPosition(null);
+  }, [identityKey]);
+
   const openTitle = title => navigate({ type: 'open-title', title });
   const retryDetail = () => {
     setDetailRetry(value => value + 1);
   };
 
+  const savePlaybackProgress = useCallback(async (episode, seconds) => {
+    const position = safePlaybackPosition(seconds);
+    if (!viewer || position === null) return;
+    queuedProgress.current = { episode, position };
+    if (savingProgress.current) return;
+    savingProgress.current = true;
+    try {
+      while (queuedProgress.current) {
+        const next = queuedProgress.current;
+        queuedProgress.current = null;
+        const result = await fixtureClient.setProgress(next.episode, next.position);
+        setSavedPosition(result.positionSeconds);
+      }
+    } catch (error) {
+      queuedProgress.current = null;
+      if (error.status === 401) {
+        setViewer(null);
+        setPlaybackStatus('Your fixture session expired. Sign in again to save progress.');
+      } else {
+        setPlaybackStatus('Playback continues, but progress could not be saved.');
+      }
+    } finally {
+      savingProgress.current = false;
+    }
+  }, [fixtureClient, viewer]);
+
+  const startPlayback = useCallback(async episode => {
+    setPlayback(null);
+    setPlaybackStatus('Loading playback…');
+    try {
+      const [progress, grant] = await Promise.all([
+        fixtureClient.progress(episode),
+        fixtureClient.fixtureGrant(episode, 'playback'),
+      ]);
+      setPlayback({
+        episode,
+        grant,
+        positionSeconds: safePlaybackPosition(progress.positionSeconds) ?? 0,
+        titleName: detail.title.name,
+        episodeName: detail.title.episodes.find(row => row.id === episode.episodeId)?.name || 'Episode',
+      });
+      setPlaybackStatus('');
+      setSavedPosition(null);
+    } catch (error) {
+      if (error.status === 401) {
+        setViewer(null);
+        setPendingEpisode(episode);
+        setSignInPrompt(true);
+        setAuthStatus('Sign in to watch this episode.');
+        setPlaybackStatus('');
+      } else {
+        setPlaybackStatus(playbackErrorMessage(error));
+      }
+    }
+  }, [detail.title, fixtureClient]);
+
+  const requestPlayback = episode => {
+    let identity;
+    try { identity = episodeIdentity(route.identity, episode); }
+    catch {
+      setPlaybackStatus('Playback is available only for fixture episodes.');
+      return;
+    }
+    setPendingEpisode(identity);
+    if (!viewer) {
+      setSignInPrompt(true);
+      setAuthStatus('Sign in to watch this episode.');
+      return;
+    }
+    startPlayback(identity);
+  };
+
+  const signIn = async () => {
+    setAuthStatus('Signing in…');
+    try {
+      await fixtureClient.login(email, password);
+      const { user: currentViewer } = await fixtureClient.session();
+      setViewer(currentViewer);
+      setPassword('');
+      setSignInPrompt(false);
+      setAuthStatus('');
+      if (pendingEpisode) startPlayback(pendingEpisode);
+    } catch (error) {
+      setAuthStatus(error.status === 401 ? 'Email or password is incorrect.' : 'Fixture sign-in is unavailable. Check the local API connection.');
+    }
+  };
+
+  const signOut = async () => {
+    try { await fixtureClient.logout(); }
+    finally {
+      setViewer(null);
+      setPlayback(null);
+      setSignInPrompt(false);
+      setPendingEpisode(null);
+    }
+  };
+
   if (identity) {
+    if (playback) return <NativePlayer
+      playback={playback}
+      statusMessage={playbackStatus}
+      onSave={seconds => savePlaybackProgress(playback.episode, seconds)}
+      onAuthenticate={() => { setPlayback(null); setPendingEpisode(playback.episode); setSignInPrompt(true); setAuthStatus('Sign in to continue.'); }}
+      onClose={() => { setPlayback(null); setPlaybackStatus(''); }}
+      onRetry={() => startPlayback(playback.episode)}
+    />;
     return (
       <ScrollView contentContainerStyle={styles.page}>
         <ActionButton title="‹  Back to catalog" secondary onPress={goToCatalog} />
+        {viewer && <View style={styles.viewerBar}><Text style={styles.meta}>Signed in as {viewer.email}</Text><ActionButton title="Sign out" secondary onPress={signOut} /></View>}
         {detail.status === 'loading' && <View style={styles.loading}><ActivityIndicator accessibilityLabel="Loading title details" /><Text style={styles.muted}>Loading title details…</Text></View>}
         {detail.status === 'error' && <View style={styles.stack}><Notice tone="error">Could not load this title. Check your connection and try again.</Notice><ActionButton title="Retry" onPress={retryDetail} /></View>}
         {detail.status === 'ready' && detail.title && <>
@@ -168,12 +361,23 @@ function CatalogScreen({ client, route, navigate, goToCatalog }) {
           <Text style={styles.meta}>{detail.title.source} · {detail.title.locale}</Text>
           <Text style={styles.synopsis}>{detail.title.synopsis || 'No synopsis is available.'}</Text>
           <View style={styles.sectionHeading}><Text accessibilityRole="header" style={styles.sectionTitle}>Episodes</Text><Text style={styles.meta}>{detail.title.episodes.length}</Text></View>
+          {signInPrompt && <View style={styles.stack}>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>Sign in to watch</Text>
+            <TextInput accessibilityLabel="Email" autoCapitalize="none" autoComplete="email" keyboardType="email-address" onChangeText={setEmail} placeholder="Email" value={email} style={styles.searchInput} />
+            <TextInput accessibilityLabel="Password" autoComplete="current-password" onChangeText={setPassword} placeholder="Password" secureTextEntry value={password} style={styles.searchInput} />
+            <ActionButton title="Sign in" disabled={!email || !password || authStatus === 'Signing in…'} onPress={signIn} />
+            {!!authStatus && <Notice tone={authStatus.startsWith('Email or') || authStatus.includes('unavailable') ? 'error' : 'neutral'}>{authStatus}</Notice>}
+          </View>}
+          {!!playbackStatus && <Notice tone="error">{playbackStatus}</Notice>}
+          {savedPosition !== null && <Notice>Progress saved at {savedPosition}s.</Notice>}
+          {detail.title.source !== 'fixture' && <Notice>Playback is not available for this source yet.</Notice>}
           {detail.title.episodes.length === 0
             ? <Notice>No episodes are available for this title yet.</Notice>
             : detail.title.episodes.map(episode => (
               <View key={episode.id} style={styles.episode}>
                 <Text style={styles.episodeNumber}>EP {episode.number}</Text>
                 <Text style={styles.episodeName}>{episode.name}</Text>
+                {detail.title.source === 'fixture' && <ActionButton title="Watch" onPress={() => requestPlayback(episode)} />}
               </View>
             ))}
         </>}
@@ -245,11 +449,12 @@ function CatalogScreen({ client, route, navigate, goToCatalog }) {
 
 export default function App() {
   const client = useCatalogClient();
+  const fixtureClient = useMemo(() => createNativeFixtureClient(fixtureOrigin), []);
   const [route, navigate] = useReducer(catalogRouteReducer, initialCatalogRoute);
   const goToCatalog = () => navigate({ type: 'back-to-catalog' });
   return (
     <SafeAreaView style={styles.app}>
-      <CatalogScreen client={client} route={route} navigate={navigate} goToCatalog={goToCatalog} />
+      <CatalogScreen client={client} fixtureClient={fixtureClient} route={route} navigate={navigate} goToCatalog={goToCatalog} />
     </SafeAreaView>
   );
 }
@@ -296,6 +501,8 @@ const styles = StyleSheet.create({
   stack: { gap: 10 },
   synopsis: { color: colors.text, fontSize: 15, lineHeight: 23, paddingVertical: 6 },
   episode: { minHeight: 64, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, justifyContent: 'center', gap: 3 },
+  viewerBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  video: { width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000', borderRadius: 12 },
   episodeNumber: { color: colors.accent, fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
   episodeName: { color: colors.text, fontSize: 15, lineHeight: 21, fontWeight: '600' },
 });

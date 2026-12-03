@@ -72,6 +72,8 @@ The NestJS fixture can issue a native session directly on loopback when both `EN
 
 The first Expo catalog app lives in `apps/mobile`, separately from the playback device fixture. From that directory run `npm ci`, `npm test`, and `npm run bundle` to export Android and iOS JavaScript bundles. It uses the shared generated catalog client and supports provider filtering, title search, source-specific title details, and episode lists. Playback and download are tracked separately under P5-02. Set `EXPO_PUBLIC_CATALOG_API_ORIGIN` to the NestJS API origin when it differs from the defaults (`http://localhost:3103` for iOS and `http://10.0.2.2:3103` for an Android emulator). Android cleartext is disabled by default; set `EXPO_DEV_ALLOW_CLEARTEXT=1` only for a local HTTP development build. Final Figma matching and visual signoff are deferred until functional UI work is complete.
 
+P5-02 adds fixture-only native playback and resume. Start the local API with `ENABLE_NATIVE_FIXTURE=1`, `ENABLE_FIXTURE_DEMO=1`, a media signing key and published fixture media; use a registered local viewer account. On Android emulator, run `adb reverse tcp:3103 tcp:3103`; the fixture session origin defaults to `http://localhost:3103` and can be overridden with `EXPO_PUBLIC_FIXTURE_ORIGIN`. Build the local HTTP app with `EXPO_DEV_ALLOW_CLEARTEXT=1`. Only fixture episodes on the loopback fixture API can play. Progress is saved to the server; persistent/offline downloads remain disabled until the native offline policy is decided.
+
 
 ## Expo device fixture
 
