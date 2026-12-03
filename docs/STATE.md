@@ -22,7 +22,7 @@ Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Netwo
 
 **Verification:** `node scripts/audit-design-schema.mjs docs/design/aud-07-v0.5-draft.json` reports 861 canvas nodes, 7 default screens, 5 hit-area frames, 37 variants and 0 structural errors. It checks 60 explicitly named hit-area/action/input candidates; all 60 meet the 44 × 44 px geometry minimum. Its advisory diagnostic assessed 540 inferred schema-fill contrast pairs; all met configured thresholds. These are schema-level checks only. Catalog sync CI #174 and Media playback CI #134 passed on PR #40. Rendered touch regions, RTL and visual/accessibility acceptance remain open.
 
-**Next:** Compare all 37 state/layout variants with the canonical Figma source. The paired bridge returns HTTP 404, so screenshot, rendered RTL, responsive, accessibility and device checks remain open; P4-02/P5-01 stay gated on that acceptance. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
+**Next:** Figma comparison, rendered RTL, responsive, accessibility and device visual acceptance are deferred until functional UI development is complete. Static schema evidence is available for current implementation work. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
 
 ## Completed: P4-03 core
 
@@ -37,6 +37,14 @@ Merged in [PR #50](https://github.com/Vertex-Systems-Network/series-viral-box/pu
 Merged in [PR #51](https://github.com/Vertex-Systems-Network/series-viral-box/pull/51), merge commit `347a6aa`. Adds an explicit `/catalog` sign-in link when unauthenticated users try Watch/Download, plus a Playwright assertion.
 
 **Verification:** `node --test apps/web/app/admin-proxy.test.mjs`, `pnpm --filter @series-viral-box/web build`, `node scripts/fixture-watch-smoke.mjs --next --http-only`, and `git diff --check` passed locally. GitHub Actions Media playback [#183](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47190758995) and Catalog sync [#223](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47190759143) passed on code commit `a43abfc`; Media playback completed the full Chromium browser smoke. The local executor lacks a usable Chromium binary.
+
+## In progress: P5-01
+
+Claimed on branch `codex/p5-01-native-catalog`; draft PR #53 will track native navigation, catalog browsing and title details in a dedicated Expo app. The project owner directed that functional UI proceed before Figma visual matching; P4-01 screenshot/RTL/responsive/accessibility visual signoff is deferred to the final UI pass. Reuse the generated catalog client, preserve the existing device fixture harness, and keep playback/download in P5-02.
+
+**Acceptance:** Android and iOS JS bundle exports; accessible catalog loading, empty, error/retry, search/filter, detail and episode-list states; tests for API requests, navigation and title identity. No live provider or rights changes, production auth, or migrations.
+
+**Next:** Build the separate Expo app shell and native catalog/detail flow, then verify bundles and focused tests. Device/emulator visual acceptance remains later.
 
 **Next:** P4-01 visual acceptance remains the next phase track, but screenshot/rendered RTL/responsive/accessibility/device acceptance is blocked until the paired Figma bridge is available. P0-02 remains blocked on authoritative inventory, limits, approved media and rights. No unblocked implementation task is currently identified in this backlog.
 ## Verified checkpoints
