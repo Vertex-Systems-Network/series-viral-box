@@ -59,6 +59,7 @@ function CatalogScreen({ client, route, navigate, goToCatalog }) {
   const [cursor, setCursor] = useState(null);
   const [catalogStatus, setCatalogStatus] = useState('loading');
   const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const requestVersion = useRef(0);
   const cursorRef = useRef(null);
@@ -87,9 +88,13 @@ function CatalogScreen({ client, route, navigate, goToCatalog }) {
   const loadTitles = useCallback(async ({ append = false } = {}) => {
     const version = ++requestVersion.current;
     const request = requestSignal();
-    if (append) setLoadingMore(true);
+    if (append) {
+      setLoadingMore(true);
+      setLoadMoreError(false);
+    }
     else {
       setCatalogStatus('loading');
+      setLoadMoreError(false);
       cursorRef.current = null;
       setCursor(null);
     }
@@ -108,7 +113,10 @@ function CatalogScreen({ client, route, navigate, goToCatalog }) {
       setCatalogStatus('ready');
     } catch (error) {
       if (version !== requestVersion.current) return;
-      if (append) setCatalogStatus('ready');
+      if (append) {
+        setCatalogStatus('ready');
+        setLoadMoreError(true);
+      }
       else setCatalogStatus('error');
     } finally {
       request.dispose();
@@ -201,8 +209,9 @@ function CatalogScreen({ client, route, navigate, goToCatalog }) {
       </View>
       <View style={styles.sectionHeading}>
         <Text accessibilityRole="header" style={styles.sectionTitle}>Providers</Text>
-        {providerStatus === 'error' && <Pressable accessibilityRole="button" onPress={() => setProviderRetry(value => value + 1)}><Text style={styles.link}>Retry</Text></Pressable>}
       </View>
+      {providerStatus === 'loading' && <View style={styles.providerLoading}><ActivityIndicator accessibilityLabel="Loading providers" /><Text style={styles.muted}>Loading providers…</Text></View>}
+      {providerStatus === 'error' && <View style={styles.stack}><Notice tone="error">Could not load providers. You can still browse all series.</Notice><ActionButton title="Retry providers" secondary onPress={() => setProviderRetry(value => value + 1)} /></View>}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         {['', ...providers].map(provider => {
           const selected = source === provider;
@@ -228,7 +237,8 @@ function CatalogScreen({ client, route, navigate, goToCatalog }) {
           <Text numberOfLines={3} style={styles.cardSynopsis}>{title.synopsis || 'Open to view available episodes.'}</Text>
         </Pressable>
       ))}
-      {cursor && catalogStatus === 'ready' && <ActionButton title={loadingMore ? 'Loading…' : 'Load more'} disabled={loadingMore} onPress={() => loadTitles({ append: true })} secondary />}
+      {loadMoreError && <Notice tone="error">Could not load more series. Try again.</Notice>}
+      {cursor && catalogStatus === 'ready' && <ActionButton title={loadingMore ? 'Loading…' : loadMoreError ? 'Retry loading more' : 'Load more'} disabled={loadingMore} onPress={() => loadTitles({ append: true })} secondary />}
     </ScrollView>
   );
 }
@@ -280,10 +290,10 @@ const styles = StyleSheet.create({
   cardTitle: { color: colors.text, fontSize: 17, lineHeight: 23, fontWeight: '700' },
   cardSynopsis: { color: colors.muted, fontSize: 14, lineHeight: 20 },
   loading: { minHeight: 100, alignItems: 'center', justifyContent: 'center', gap: 10 },
+  providerLoading: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   notice: { padding: 14, borderRadius: 12, backgroundColor: colors.surface, color: colors.muted, fontSize: 14, lineHeight: 20 },
   errorNotice: { color: colors.danger, borderWidth: 1, borderColor: '#e7b9bc' },
   stack: { gap: 10 },
-  link: { color: colors.accent, fontSize: 14, fontWeight: '700', padding: 4 },
   synopsis: { color: colors.text, fontSize: 15, lineHeight: 23, paddingVertical: 6 },
   episode: { minHeight: 64, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, justifyContent: 'center', gap: 3 },
   episodeNumber: { color: colors.accent, fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
