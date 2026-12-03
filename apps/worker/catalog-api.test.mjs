@@ -17,6 +17,17 @@ test('catalog reads, filters and paginates imported records', async () => {
     const get = (path, method = 'GET') => catalogResponse(db, new URL(path, 'http://localhost'), method);
     const first = await (await get('/v1/titles?limit=1')).json();
     assert.equal(first.titles[0].source, 'fixture');
+    const searched = await (await get('/v1/titles?q=missing')).json();
+    assert.equal(searched.titles.length, 2, 'search finds matching titles across locales');
+    const paddedSearch = await (await get('/v1/titles?q=%20missing%20')).json();
+    assert.equal(paddedSearch.titles.length, 2, 'search trims surrounding whitespace');
+    const searchMiss = await (await get('/v1/titles?q=unknown')).json();
+    assert.equal(searchMiss.titles.length, 0);
+    const searchCursor = (await (await get('/v1/titles?q=fictional&limit=1')).json()).nextCursor;
+    assert.ok(searchCursor);
+    assert.equal((await get('/v1/titles?q=fictional&limit=1&cursor=' + searchCursor)).status, 200);
+    assert.equal((await get('/v1/titles?q=missing&limit=1&cursor=' + searchCursor)).status, 400,
+      'a cursor cannot be reused with a different search term');
     assert.ok(first.nextCursor);
     const second = await (await get('/v1/titles?limit=1&cursor=' + first.nextCursor)).json();
     assert.equal(second.titles[0].source, 'second');

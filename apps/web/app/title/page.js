@@ -7,17 +7,23 @@ export default async function TitlePage({ searchParams }) {
   const { source, id, locale } = await searchParams;
   const result = await readCatalog('title', { source, id, locale });
   if (result?.status === 404 || result?.status === 400) notFound();
-  if (result?.status !== 200) return <p role="status">The series is temporarily unavailable.</p>;
+  if (result?.status !== 200) return <p className="notice" role="status">This series is temporarily unavailable. Please try again.</p>;
   const title = result.data;
   return (
-    <>
-      <a href={'/?' + new URLSearchParams({ source, locale })}>Back to catalog</a>
+    <article className="series-detail">
+      <a className="back-link" href={'/?' + new URLSearchParams({ source, locale })}>← Back to series</a>
+      <p className="eyebrow">{source} <span aria-hidden="true">·</span> {locale}</p>
       <h1>{title.name}</h1>
-      <p>{title.synopsis}</p>
-      <h2>Episodes</h2>
-      {title.episodes.length ? <ol>
-        {title.episodes.map(episode => <li key={episode.id} value={episode.number}>{episode.name}</li>)}
-      </ol> : <p>No episode metadata is available.</p>}
-    </>
+      {title.synopsis && <p className="synopsis">{title.synopsis}</p>}
+      <section aria-labelledby="episodes-heading">
+        <h2 id="episodes-heading">Episodes <span className="count">({title.episodes.length})</span></h2>
+        {title.episodes.length ? <ol className="episode-list">
+          {title.episodes.map(episode => <li key={episode.id} value={episode.number}>
+            <span className="episode-number">Episode {episode.number}</span>
+            <span>{episode.name || 'Untitled episode'}</span>
+          </li>)}
+        </ol> : <p className="notice" role="status">No episode metadata is available yet.</p>}
+      </section>
+    </article>
   );
 }

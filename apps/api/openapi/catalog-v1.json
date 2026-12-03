@@ -26,6 +26,7 @@
         "parameters": [
           { "name": "source", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 512 } },
           { "name": "locale", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 35 } },
+          { "name": "q", "in": "query", "required": false, "description": "Case-insensitive title and synopsis search. Cursors are bound to this query.", "schema": { "type": "string", "maxLength": 200 } },
           { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } },
           { "name": "cursor", "in": "query", "required": false, "description": "Opaque continuation cursor. Reuse with the same source and locale filters.", "schema": { "type": "string", "maxLength": 4096 } }
         ],

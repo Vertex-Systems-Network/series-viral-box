@@ -11,22 +11,30 @@ function oneParam(params, name, { optional = true, maxLength = 512 } = {}) {
   return value;
 }
 
-function parseCursor(value, source, locale) {
+function searchParam(params) {
+  const values = params.getAll('q');
+  if (values.length > 1) throw new Error('invalid_query');
+  const value = (values[0] ?? '').trim();
+  if (value.length > 200) throw new Error('invalid_query');
+  return value || null;
+}
+
+function parseCursor(value, source, locale, query) {
   if (value === null) return null;
   if (!value || value.length > 4096 || !/^[A-Za-z0-9_-]+$/.test(value)) throw new Error('invalid_cursor');
   const decoded = JSON.parse(Buffer.from(value, 'base64url').toString('utf8'));
-  if (!decoded || decoded.version !== 1 || !Array.isArray(decoded.after) || decoded.after.length !== 3 ||
+  if (!decoded || decoded.version !== 2 || !Array.isArray(decoded.after) || decoded.after.length !== 3 ||
       decoded.after.some(item => typeof item !== 'string' || !item || item.length > 512) ||
-      decoded.filter?.source !== source || decoded.filter?.locale !== locale ||
+      decoded.filter?.source !== source || decoded.filter?.locale !== locale || decoded.filter?.query !== query ||
       Object.keys(decoded).sort().join(',') !== 'after,filter,version' ||
-      !decoded.filter || Object.keys(decoded.filter).sort().join(',') !== 'locale,source') {
+      !decoded.filter || Object.keys(decoded.filter).sort().join(',') !== 'locale,query,source') {
     throw new Error('invalid_cursor');
   }
   return decoded.after;
 }
 
-function encodeCursor(after, source, locale) {
-  return Buffer.from(JSON.stringify({ version: 1, filter: { source, locale }, after })).toString('base64url');
+function encodeCursor(after, source, locale, query) {
+  return Buffer.from(JSON.stringify({ version: 2, filter: { source, locale, query }, after })).toString('base64url');
 }
 
 export async function catalogResponse(db, url, method) {
@@ -40,9 +48,11 @@ export async function catalogResponse(db, url, method) {
   }
   let source;
   let locale;
+  let query;
   try {
     source = oneParam(params, 'source');
     locale = oneParam(params, 'locale', { maxLength: 35 });
+    query = searchParam(params);
   } catch {
     return Response.json({ error: 'invalid_query' }, { status: 400 });
   }
@@ -75,7 +85,7 @@ export async function catalogResponse(db, url, method) {
     if (rawLimit !== null && !/^[1-9][0-9]*$/.test(rawLimit)) throw new Error();
     limit = Number(rawLimit ?? 20);
     if (!Number.isSafeInteger(limit) || limit > 100) throw new Error();
-    cursor = parseCursor(oneParam(params, 'cursor'), source, locale);
+    cursor = parseCursor(oneParam(params, 'cursor'), source, locale, query);
   } catch {
     return invalidPagination();
   }
@@ -83,13 +93,14 @@ export async function catalogResponse(db, url, method) {
   const { rows } = await db.query(
     `SELECT ${columns} FROM catalog_title
      WHERE is_available AND ($1::text IS NULL OR source = $1) AND ($2::text IS NULL OR locale = $2)
-       AND ($3::text IS NULL OR (source, upstream_id, locale) > ($3, $4::text, $5::text))
-     ORDER BY source, upstream_id, locale LIMIT $6`,
-    [source, locale, ...(cursor ?? [null, null, null]), limit + 1],
+       AND ($3::text IS NULL OR name ILIKE '%' || $3 || '%' OR synopsis ILIKE '%' || $3 || '%')
+       AND ($4::text IS NULL OR (source, upstream_id, locale) > ($4, $5::text, $6::text))
+     ORDER BY source, upstream_id, locale LIMIT $7`,
+    [source, locale, query, ...(cursor ?? [null, null, null]), limit + 1],
   );
   const titles = rows.slice(0, limit);
   const last = titles.at(-1);
   const nextCursor = rows.length > limit
-    ? encodeCursor([last.source, last.id, last.locale], source, locale) : null;
+    ? encodeCursor([last.source, last.id, last.locale], source, locale, query) : null;
   return Response.json({ titles, nextCursor });
 }
