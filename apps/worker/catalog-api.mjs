@@ -11,6 +11,14 @@ function oneParam(params, name, { optional = true, maxLength = 512 } = {}) {
   return value;
 }
 
+function searchParam(params) {
+  const values = params.getAll('q');
+  if (values.length > 1) throw new Error('invalid_query');
+  const value = (values[0] ?? '').trim();
+  if (value.length > 200) throw new Error('invalid_query');
+  return value || null;
+}
+
 function parseCursor(value, source, locale, query) {
   if (value === null) return null;
   if (!value || value.length > 4096 || !/^[A-Za-z0-9_-]+$/.test(value)) throw new Error('invalid_cursor');
@@ -44,7 +52,7 @@ export async function catalogResponse(db, url, method) {
   try {
     source = oneParam(params, 'source');
     locale = oneParam(params, 'locale', { maxLength: 35 });
-    query = oneParam(params, 'q', { maxLength: 200 });
+    query = searchParam(params);
   } catch {
     return Response.json({ error: 'invalid_query' }, { status: 400 });
   }
