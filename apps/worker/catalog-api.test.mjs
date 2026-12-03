@@ -19,6 +19,8 @@ test('catalog reads, filters and paginates imported records', async () => {
     assert.equal(first.titles[0].source, 'fixture');
     const searched = await (await get('/v1/titles?q=missing')).json();
     assert.equal(searched.titles.length, 2, 'search finds matching titles across locales');
+    const paddedSearch = await (await get('/v1/titles?q=%20missing%20')).json();
+    assert.equal(paddedSearch.titles.length, 2, 'search trims surrounding whitespace');
     const searchMiss = await (await get('/v1/titles?q=unknown')).json();
     assert.equal(searchMiss.titles.length, 0);
     const searchCursor = (await (await get('/v1/titles?q=fictional&limit=1')).json()).nextCursor;
