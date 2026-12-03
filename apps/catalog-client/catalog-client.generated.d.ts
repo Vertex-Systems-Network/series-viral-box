@@ -9,6 +9,7 @@ export type TitleIdentity = Pick<TitleSummary, 'source' | 'id' | 'locale'>;
 export interface CatalogListOptions {
   source?: string;
   locale?: string;
+  q?: string;
   limit?: number;
   cursor?: string;
 }
