@@ -13,9 +13,17 @@
         "responses": {
           "200": {
             "description": "Provider source identifiers",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProviderList" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderList"
+                }
+              }
+            }
           },
-          "405": { "$ref": "#/components/responses/MethodNotAllowed" }
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
         }
       }
     },
@@ -24,18 +32,73 @@
         "operationId": "listTitles",
         "summary": "List catalog titles",
         "parameters": [
-          { "name": "source", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 512 } },
-          { "name": "locale", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 35 } },
-          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } },
-          { "name": "cursor", "in": "query", "required": false, "description": "Opaque continuation cursor. Reuse with the same source and locale filters.", "schema": { "type": "string", "maxLength": 4096 } }
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 35
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Case-insensitive title and synopsis search. Cursors are bound to this query.",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Opaque continuation cursor. Reuse with the same source and locale filters.",
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "A stable page of catalog titles",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TitlePage" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TitlePage"
+                }
+              }
+            }
           },
-          "400": { "$ref": "#/components/responses/InvalidRequest" },
-          "405": { "$ref": "#/components/responses/MethodNotAllowed" }
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
         }
       }
     },
@@ -44,18 +107,57 @@
         "operationId": "getTitle",
         "summary": "Get a title and its episodes",
         "parameters": [
-          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "minLength": 1, "maxLength": 512 } },
-          { "name": "source", "in": "query", "required": true, "schema": { "type": "string", "minLength": 1, "maxLength": 512 } },
-          { "name": "locale", "in": "query", "required": true, "schema": { "type": "string", "minLength": 1, "maxLength": 35 } }
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 35
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "Title metadata and episode list",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TitleDetail" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TitleDetail"
+                }
+              }
+            }
           },
-          "400": { "$ref": "#/components/responses/InvalidRequest" },
-          "404": { "$ref": "#/components/responses/NotFound" },
-          "405": { "$ref": "#/components/responses/MethodNotAllowed" }
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          }
         }
       }
     }
@@ -64,57 +166,142 @@
     "schemas": {
       "ProviderList": {
         "type": "object",
-        "required": ["providers"],
-        "properties": { "providers": { "type": "array", "items": { "type": "string" } } }
+        "required": [
+          "providers"
+        ],
+        "properties": {
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "TitleSummary": {
         "type": "object",
-        "required": ["source", "id", "locale", "name", "synopsis"],
+        "required": [
+          "source",
+          "id",
+          "locale",
+          "name",
+          "synopsis"
+        ],
         "properties": {
-          "source": { "type": "string" }, "id": { "type": "string" },
-          "locale": { "type": "string" }, "name": { "type": "string" },
-          "synopsis": { "type": "string" }
+          "source": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "synopsis": {
+            "type": "string"
+          }
         }
       },
       "Episode": {
         "type": "object",
-        "required": ["id", "number", "name"],
+        "required": [
+          "id",
+          "number",
+          "name"
+        ],
         "properties": {
-          "id": { "type": "string" }, "number": { "type": "integer" }, "name": { "type": "string" }
+          "id": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
         }
       },
       "TitleDetail": {
         "allOf": [
-          { "$ref": "#/components/schemas/TitleSummary" },
           {
-            "type": "object", "required": ["episodes"],
-            "properties": { "episodes": { "type": "array", "items": { "$ref": "#/components/schemas/Episode" } } }
+            "$ref": "#/components/schemas/TitleSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "episodes"
+            ],
+            "properties": {
+              "episodes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Episode"
+                }
+              }
+            }
           }
         ]
       },
       "TitlePage": {
         "type": "object",
-        "required": ["titles", "nextCursor"],
+        "required": [
+          "titles",
+          "nextCursor"
+        ],
         "properties": {
-          "titles": { "type": "array", "items": { "$ref": "#/components/schemas/TitleSummary" } },
-          "nextCursor": { "type": ["string", "null"] }
+          "titles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TitleSummary"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         }
       },
       "Error": {
-        "type": "object", "required": ["error"],
-        "properties": { "error": { "type": "string" } }
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
       }
     },
     "responses": {
       "InvalidRequest": {
         "description": "Query parameters or pagination cursor are invalid",
-        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "NotFound": {
         "description": "No title matches the complete source, title, and locale identity",
-        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
-      "MethodNotAllowed": { "description": "Only GET is supported" }
+      "MethodNotAllowed": {
+        "description": "Only GET is supported"
+      }
     }
   }
 }
