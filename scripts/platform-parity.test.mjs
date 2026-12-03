@@ -65,6 +65,13 @@ test('Nest preserves fixture API responses and Next renders the catalog journey'
     assert.match(catalogHtml, /Series catalog/);
     assert.match(catalogHtml, /Second Series/);
     assert.match(catalogHtml, /\/title\?source=fixture&amp;id=demo-series&amp;locale=en/);
+    assert.match(catalogHtml, /role="search"/);
+    assert.match(catalogHtml, /Skip to content/);
+    const searchedPage = await fetch(site + '/?q=Second+Series&locale=en');
+    assert.equal(searchedPage.status, 200);
+    const searchedHtml = await searchedPage.text();
+    assert.match(searchedHtml, /Second Series/);
+    assert.doesNotMatch(searchedHtml, /The Missing Reel/);
     const details = await fetch(site + '/title?source=fixture&locale=en&id=demo-series');
     assert.equal(details.status, 200);
     assert.match(await details.text(), /First Cut/);
