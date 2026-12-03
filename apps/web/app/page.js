@@ -19,7 +19,7 @@ export default async function CatalogPage({ searchParams }) {
     <>
       <section className="intro">
         <p className="eyebrow">SERIES VIRAL BOX</p>
-        <h1>Find your next series</h1>
+        <h1>Series catalog</h1>
         <p>Browse short series by title, provider, or language.</p>
       </section>
       <form action="/" className="catalog-filters" role="search">
