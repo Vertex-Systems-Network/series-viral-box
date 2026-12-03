@@ -24,15 +24,21 @@ Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Netwo
 
 **Next:** Compare all 37 state/layout variants with the canonical Figma source. The paired bridge returns HTTP 404, so screenshot, rendered RTL, responsive, accessibility and device checks remain open; P4-02/P5-01 stay gated on that acceptance. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
 
-## In review: P4-03
+## Completed: P4-03 core
 
-Submitted in [PR #50](https://github.com/Vertex-Systems-Network/series-viral-box/pull/50), branch `codex/p4-03-playback-admin-ui`, from `main` at `a15c169`. Implementation checkpoint: `41b5651`; handoff update: `ac4684e`.
+Merged in [PR #50](https://github.com/Vertex-Systems-Network/series-viral-box/pull/50), merge commit `a143c98`.
 
 **Scope:** Added rights-gated Watch/Download actions to fixture episode details, an authenticated operations page at `/admin/catalog`, a loopback-only Next.js admin proxy for source health/resync and asset inventory, and an asset status response that omits storage bucket/prefix/checksum values.
 
-**Verification:** `pnpm test` passed (42 worker tests); `node --test apps/web/app/admin-proxy.test.mjs` passed (1 test); `pnpm api:check`, `pnpm adapters:check`, `pnpm --filter @series-viral-box/web build`, `git diff --check`, and `node scripts/fixture-watch-smoke.mjs --next --http-only` passed. The admin proxy test verifies route/method allowlists and that viewer cookies are not forwarded. GitHub Actions Media playback run [#181](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47184294308) and Catalog sync run [#221](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47184294384) passed on `ac4684e`; Media playback includes the full Playwright browser smoke for the Next.js admin page and title playback/download actions. The local executor lacks a usable Chromium binary, but CI ran the complete browser acceptance.
+**Verification:** PR #50 Media playback CI [#182](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47188785917) and Catalog sync CI [#222](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47188786452) passed, including full browser smoke for admin, playback and download.
 
-**Next:** Complete the independent review of the admin API/proxy boundary, then merge PR #50. P4-03 remains In review until merge; P4-01 visual acceptance remains a separate open design track.
+## In progress: P4-03 sign-in follow-up
+
+Follow-up [PR #51](https://github.com/Vertex-Systems-Network/series-viral-box/pull/51), branch `codex/p4-03-signin-followup`. Adds an explicit `/catalog` sign-in link when unauthenticated users try Watch/Download, plus a Playwright assertion.
+
+**Verification:** `node --test apps/web/app/admin-proxy.test.mjs`, `pnpm --filter @series-viral-box/web build`, `node scripts/fixture-watch-smoke.mjs --next --http-only`, and `git diff --check` passed locally. Browser CI is pending; local executor has no usable Chromium binary.
+
+**Next:** Confirm PR #51 CI, then mark it ready for review. P4-01 visual acceptance remains a separate open design track.
 ## Verified checkpoints
 
 | Area | Evidence |
