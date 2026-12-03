@@ -36,9 +36,9 @@ Merged in [PR #50](https://github.com/Vertex-Systems-Network/series-viral-box/pu
 
 Follow-up [PR #51](https://github.com/Vertex-Systems-Network/series-viral-box/pull/51), branch `codex/p4-03-signin-followup`. Adds an explicit `/catalog` sign-in link when unauthenticated users try Watch/Download, plus a Playwright assertion.
 
-**Verification:** `node --test apps/web/app/admin-proxy.test.mjs`, `pnpm --filter @series-viral-box/web build`, `node scripts/fixture-watch-smoke.mjs --next --http-only`, and `git diff --check` passed locally. Browser CI is pending; local executor has no usable Chromium binary.
+**Verification:** `node --test apps/web/app/admin-proxy.test.mjs`, `pnpm --filter @series-viral-box/web build`, `node scripts/fixture-watch-smoke.mjs --next --http-only`, and `git diff --check` passed locally. GitHub Actions Media playback [#183](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47190758995) and Catalog sync [#223](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47190759143) passed on code commit `a43abfc`; Media playback completed the full Chromium browser smoke. The local executor lacks a usable Chromium binary.
 
-**Next:** Confirm PR #51 CI, then mark it ready for review. P4-01 visual acceptance remains a separate open design track.
+**Next:** Review and merge PR #51. P4-01 visual acceptance remains a separate open design track.
 ## Verified checkpoints
 
 | Area | Evidence |
