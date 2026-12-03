@@ -15,7 +15,7 @@ function parseCursor(value, source, locale, query) {
   if (value === null) return null;
   if (!value || value.length > 4096 || !/^[A-Za-z0-9_-]+$/.test(value)) throw new Error('invalid_cursor');
   const decoded = JSON.parse(Buffer.from(value, 'base64url').toString('utf8'));
-  if (!decoded || decoded.version !== 1 || !Array.isArray(decoded.after) || decoded.after.length !== 3 ||
+  if (!decoded || decoded.version !== 2 || !Array.isArray(decoded.after) || decoded.after.length !== 3 ||
       decoded.after.some(item => typeof item !== 'string' || !item || item.length > 512) ||
       decoded.filter?.source !== source || decoded.filter?.locale !== locale || decoded.filter?.query !== query ||
       Object.keys(decoded).sort().join(',') !== 'after,filter,version' ||
