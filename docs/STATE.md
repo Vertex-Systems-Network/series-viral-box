@@ -32,13 +32,13 @@ Merged in [PR #50](https://github.com/Vertex-Systems-Network/series-viral-box/pu
 
 **Verification:** PR #50 Media playback CI [#182](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47188785917) and Catalog sync CI [#222](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47188786452) passed, including full browser smoke for admin, playback and download.
 
-## In progress: P4-03 sign-in follow-up
+## Completed: P4-03 sign-in follow-up
 
-Follow-up [PR #51](https://github.com/Vertex-Systems-Network/series-viral-box/pull/51), branch `codex/p4-03-signin-followup`. Adds an explicit `/catalog` sign-in link when unauthenticated users try Watch/Download, plus a Playwright assertion.
+Merged in [PR #51](https://github.com/Vertex-Systems-Network/series-viral-box/pull/51), merge commit `347a6aa`. Adds an explicit `/catalog` sign-in link when unauthenticated users try Watch/Download, plus a Playwright assertion.
 
 **Verification:** `node --test apps/web/app/admin-proxy.test.mjs`, `pnpm --filter @series-viral-box/web build`, `node scripts/fixture-watch-smoke.mjs --next --http-only`, and `git diff --check` passed locally. GitHub Actions Media playback [#183](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47190758995) and Catalog sync [#223](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47190759143) passed on code commit `a43abfc`; Media playback completed the full Chromium browser smoke. The local executor lacks a usable Chromium binary.
 
-**Next:** Review and merge PR #51. P4-01 visual acceptance remains a separate open design track.
+**Next:** P4-01 visual acceptance remains the next phase track, but screenshot/rendered RTL/responsive/accessibility/device acceptance is blocked until the paired Figma bridge is available. P0-02 remains blocked on authoritative inventory, limits, approved media and rights. No unblocked implementation task is currently identified in this backlog.
 ## Verified checkpoints
 
 | Area | Evidence |
