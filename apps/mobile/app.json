@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Series Viral Box",
+    "slug": "series-viral-box-mobile",
+    "version": "0.1.0",
+    "platforms": ["android", "ios"],
+    "android": { "package": "com.seriesviralbox.mobile" },
+    "ios": {
+      "bundleIdentifier": "com.seriesviralbox.mobile",
+      "infoPlist": { "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true } }
+    }
+  }
+}

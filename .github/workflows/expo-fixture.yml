@@ -4,6 +4,7 @@ on:
     paths:
       - 'tools/expo-fixture/**'
       - 'apps/mobile/**'
+      - 'apps/catalog-client/**'
       - '.github/workflows/expo-fixture.yml'
   workflow_dispatch:
 permissions:
@@ -27,3 +28,25 @@ jobs:
           cache-dependency-path: tools/expo-fixture/package-lock.json
       - run: npm ci
       - run: npm run bundle
+  native-catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - run: |
+          cd "$GITHUB_WORKSPACE/apps/mobile"
+          pwd
+          ls -l package.json package-lock.json
+          npm ci
+      - run: npm test
+        working-directory: apps/mobile
+      - run: npm run bundle
+        working-directory: apps/mobile
