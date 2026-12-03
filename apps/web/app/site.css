@@ -9,6 +9,8 @@
 body { margin: 0; min-width: 320px; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 1px solid #45464e; padding: 1rem max(1rem, calc((100% - 68rem) / 2)); }
 header a { color: #f4f2ef; font-weight: 700; text-decoration: none; }
+header nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+header nav a { color: #e4be8c; }
 .skip-link { position: absolute; left: .75rem; top: -5rem; z-index: 10; padding: .7rem 1rem; background: #e4be8c; color: #171717 !important; }
 .skip-link:focus { top: .75rem; }
 main { max-width: 68rem; margin: auto; padding: clamp(1.5rem, 5vw, 4rem) 1rem; }
@@ -40,5 +42,20 @@ button:hover { background: #f3d8b1; }
 .synopsis { max-width: 45rem; color: #d0cfd5; }
 .count { color: #b9b8c1; font-size: .8em; font-weight: 400; }
 .episode-list { list-style: none; counter-reset: episodes; padding: 0; display: grid; gap: .65rem; }
-.episode-list li { display: grid; gap: .2rem; padding: .9rem 1rem; border: 1px solid #45464e; border-radius: .5rem; background: #222329; }
+.episode-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem; padding: .9rem 1rem; border: 1px solid #45464e; border-radius: .5rem; background: #222329; }
 .episode-number { color: #e4be8c; font-size: .8rem; font-weight: 700; }
+.episode-name { display: block; margin-top: .2rem; }
+.episode-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.episode-actions button { min-height: 2.75rem; }
+.episode-actions .secondary-action { background: transparent; border-color: #777985; color: #f4f2ef; }
+.episode-actions .secondary-action:hover { background: #34353d; }
+.episode-actions p { flex-basis: 100%; margin: .2rem 0 0; color: #dedde3; font-size: .9rem; }
+.admin-page > p:not(.eyebrow) { max-width: 48rem; }
+.admin-token-form { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; padding: 1rem; border: 1px solid #45464e; border-radius: .65rem; background: #1c1d22; }
+.admin-token-form label { flex: 1 1 18rem; }
+.admin-table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid #45464e; border-radius: .5rem; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: .75rem; border-bottom: 1px solid #45464e; vertical-align: top; }
+thead th { background: #1c1d22; white-space: nowrap; }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+tbody th { font-weight: 600; }

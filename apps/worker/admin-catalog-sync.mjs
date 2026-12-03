@@ -19,6 +19,28 @@ export async function adminCatalogSyncResponse(db, request, token, adapters, act
     return reply({ sources: rows });
   }
 
+  if (url.pathname === '/admin/catalog/assets') {
+    if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
+    const { rows } = await db.query(
+      `SELECT asset.source, asset.title_id AS "titleId", asset.locale,
+              asset.episode_id AS "episodeId", title.name AS "titleName",
+              episode.episode_number AS "episodeNumber", asset.is_active AS "active",
+              asset.available_at AS "availableAt",
+              CASE WHEN asset.is_active AND asset.available_at IS NOT NULL
+                         AND asset.storage_bucket IS NOT NULL AND asset.storage_prefix IS NOT NULL
+                   THEN 'ready' ELSE 'unavailable' END AS status
+       FROM fixture_media_asset asset
+       LEFT JOIN catalog_title title
+         ON (title.source, title.upstream_id, title.locale) = (asset.source, asset.title_id, asset.locale)
+       LEFT JOIN catalog_episode episode
+         ON (episode.source, episode.title_id, episode.locale, episode.upstream_id) =
+            (asset.source, asset.title_id, asset.locale, asset.episode_id)
+       ORDER BY asset.available_at DESC NULLS LAST, asset.source, asset.title_id,
+                asset.locale, episode.episode_number LIMIT 200`,
+    );
+    return reply({ assets: rows });
+  }
+
   if (url.pathname !== '/admin/catalog/resync') return reply({ error: 'not_found' }, 404);
   if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const source = url.searchParams.get('source');

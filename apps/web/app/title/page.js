@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { readCatalog } from '../catalog-client.mjs';
+import EpisodeActions from './episode-actions.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,8 +20,11 @@ export default async function TitlePage({ searchParams }) {
         <h2 id="episodes-heading">Episodes <span className="count">({title.episodes.length})</span></h2>
         {title.episodes.length ? <ol className="episode-list">
           {title.episodes.map(episode => <li key={episode.id} value={episode.number}>
-            <span className="episode-number">Episode {episode.number}</span>
-            <span>{episode.name || 'Untitled episode'}</span>
+            <div>
+              <span className="episode-number">Episode {episode.number}</span>
+              <span className="episode-name">{episode.name || 'Untitled episode'}</span>
+            </div>
+            {source === 'fixture' && <EpisodeActions title={title} episode={episode} />}
           </li>)}
         </ol> : <p className="notice" role="status">No episode metadata is available yet.</p>}
       </section>

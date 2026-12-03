@@ -12,7 +12,7 @@ export default function RootLayout({ children }) {
         <header>
           <a className="skip-link" href="#main-content">Skip to content</a>
           <a href="/" aria-label="Series Viral Box home">Series Viral Box</a>
-          <nav aria-label="Main navigation"><a href="/">Browse series</a></nav>
+          <nav aria-label="Main navigation"><a href="/">Browse series</a><a href="/admin/catalog">Operations</a></nav>
         </header>
         <main id="main-content">{children}</main>
       </body>

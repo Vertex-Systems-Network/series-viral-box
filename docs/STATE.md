@@ -23,6 +23,16 @@ Static coverage audit merged in [PR #29](https://github.com/Vertex-Systems-Netwo
 **Verification:** `node scripts/audit-design-schema.mjs docs/design/aud-07-v0.5-draft.json` reports 861 canvas nodes, 7 default screens, 5 hit-area frames, 37 variants and 0 structural errors. It checks 60 explicitly named hit-area/action/input candidates; all 60 meet the 44 × 44 px geometry minimum. Its advisory diagnostic assessed 540 inferred schema-fill contrast pairs; all met configured thresholds. These are schema-level checks only. Catalog sync CI #174 and Media playback CI #134 passed on PR #40. Rendered touch regions, RTL and visual/accessibility acceptance remain open.
 
 **Next:** Compare all 37 state/layout variants with the canonical Figma source. The paired bridge returns HTTP 404, so screenshot, rendered RTL, responsive, accessibility and device checks remain open; P4-02/P5-01 stay gated on that acceptance. P0-02 remains blocked on authoritative inventory, documented limits, approved media and distribution rights.
+
+## In progress: P4-03
+
+Claimed in [PR #50](https://github.com/Vertex-Systems-Network/series-viral-box/pull/50), branch `codex/p4-03-playback-admin-ui`, from `main` at `a15c169`.
+
+**Scope:** Added rights-gated Watch/Download actions to fixture episode details, an authenticated operations page at `/admin/catalog`, a loopback-only Next.js admin proxy for source health/resync and asset inventory, and an asset status response that omits storage bucket/prefix/checksum values.
+
+**Verification:** `pnpm test` passed (42 worker tests); `node --test apps/web/app/admin-proxy.test.mjs` passed (1 test); `pnpm api:check`, `pnpm adapters:check`, `pnpm --filter @series-viral-box/web build`, `git diff --check`, and `node scripts/fixture-watch-smoke.mjs --next --http-only` passed. The admin proxy test verifies route/method allowlists and that viewer cookies are not forwarded. Full browser smoke reached browser startup but was blocked because Playwright's bundled browser is absent and `/usr/bin/chromium` points to a missing `/usr/lib/chromium/chromium` binary.
+
+**Next:** Run `node scripts/fixture-watch-smoke.mjs --next --http-only` for the combined HTTP fixture path. Then rerun the full browser smoke when a usable Chromium executable is available; it includes the new admin and Next title-page actions. Keep P4-03 in progress until browser acceptance passes.
 ## Verified checkpoints
 
 | Area | Evidence |

@@ -30,6 +30,37 @@ test('admin health is authenticated and exposes source/checkpoint health without
   }
 });
 
+test('admin asset inventory is authenticated and omits storage identifiers', async () => {
+  const db = new PGlite();
+  try {
+    await migrateCatalog(db);
+    await runSync(db, createFixtureAdapter({ source: 'fixture', titles: [{
+      id: 'demo-series', locale: 'en', name: 'Demo series', synopsis: '',
+      episodes: [{ id: 'demo-episode', number: 1, name: 'Episode one' }],
+    }] }));
+    await db.query(
+      `INSERT INTO fixture_media_asset
+       (source, title_id, locale, episode_id, checksum, storage_bucket, storage_prefix, available_at, is_active)
+       VALUES ('fixture', 'demo-series', 'en', 'demo-episode', $1, 'private-bucket', 'secret/prefix', now(), true)`,
+      ['a'.repeat(64)],
+    );
+    const adapters = new Map([['fixture', createFixtureAdapter({ source: 'fixture', titles: [] })]]);
+    const denied = await adminCatalogSyncResponse(db, request('/admin/catalog/assets', 'GET', ''), token, adapters);
+    assert.equal(denied.status, 401);
+    const response = await adminCatalogSyncResponse(db, request('/admin/catalog/assets'), token, adapters);
+    const payload = await response.json();
+    assert.equal(response.status, 200);
+    assert.deepEqual(payload.assets.map(({ source, titleId, locale, episodeId, titleName, episodeNumber, active, status }) =>
+      [source, titleId, locale, episodeId, titleName, episodeNumber, active, status]),
+    [['fixture', 'demo-series', 'en', 'demo-episode', 'Demo series', 1, true, 'ready']]);
+    assert.equal(JSON.stringify(payload).includes('private-bucket'), false);
+    assert.equal(JSON.stringify(payload).includes('secret/prefix'), false);
+    assert.equal(JSON.stringify(payload).includes('a'.repeat(64)), false);
+  } finally {
+    await db.close();
+  }
+});
+
 test('admin resync only runs configured sources and records outcome and actor', async () => {
   const db = new PGlite();
   try {
