@@ -111,6 +111,13 @@ try {
       await page.getByText('fixture sync completed.', { exact: true }).waitFor();
       assert.ok(requests.every(url => !url.includes('admin-smoke-token')), 'Admin token must not appear in request URLs');
       console.log('Chromium verified authenticated source status, asset status and resync through the Next admin proxy');
+
+      await page.goto(origin + '/title?' + new URLSearchParams({ source: 'fixture', id: 'demo-series', locale: 'en' }));
+      await page.getByRole('button', { name: 'Watch' }).click();
+      const signIn = page.getByRole('link', { name: 'Sign in', exact: true });
+      await signIn.waitFor();
+      assert.equal(await signIn.getAttribute('href'), '/catalog');
+      console.log('Chromium verified unauthenticated title actions link to the sign-in page');
     }
     await page.goto(origin + '/catalog');
     const selectTitle = () => page.locator('#titles button').first().click();
