@@ -41,9 +41,6 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: apps/mobile/package-lock.json
-      - run: npm ci
-        working-directory: apps/mobile
-      - run: npm test
-        working-directory: apps/mobile
-      - run: npm run bundle
-        working-directory: apps/mobile
+      - run: npm ci --prefix apps/mobile
+      - run: npm test --prefix apps/mobile
+      - run: npm run bundle --prefix apps/mobile
