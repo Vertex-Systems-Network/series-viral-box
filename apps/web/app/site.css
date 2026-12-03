@@ -32,3 +32,11 @@ button:hover { background: #f3d8b1; }
 @media (max-width: 48rem) { .catalog-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .search-field { grid-column: 1 / -1; } }
 @media (max-width: 36rem) { .catalog-filters { grid-template-columns: 1fr; } .search-field { grid-column: auto; } .catalog-filters button { width: 100%; } }
 @media (prefers-reduced-motion: no-preference) { a, button { transition: color .15s ease, background-color .15s ease; } }
+
+.series-detail { max-width: 52rem; }
+.back-link { display: inline-block; margin-bottom: 1.5rem; }
+.synopsis { max-width: 45rem; color: #d0cfd5; }
+.count { color: #b9b8c1; font-size: .8em; font-weight: 400; }
+.episode-list { list-style: none; counter-reset: episodes; padding: 0; display: grid; gap: .65rem; }
+.episode-list li { display: grid; gap: .2rem; padding: .9rem 1rem; border: 1px solid #45464e; border-radius: .5rem; background: #222329; }
+.episode-number { color: #e4be8c; font-size: .8rem; font-weight: 700; }
