@@ -31,9 +31,6 @@ jobs:
   native-catalog:
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    defaults:
-      run:
-        working-directory: apps/mobile
     env:
       EXPO_NO_TELEMETRY: '1'
       EXPO_OFFLINE: '1'
@@ -45,5 +42,8 @@ jobs:
           cache: npm
           cache-dependency-path: apps/mobile/package-lock.json
       - run: npm ci
+        working-directory: apps/mobile
       - run: npm test
+        working-directory: apps/mobile
       - run: npm run bundle
+        working-directory: apps/mobile
