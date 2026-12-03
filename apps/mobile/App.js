@@ -53,7 +53,7 @@ function Notice({ children, tone = 'neutral' }) {
   return <Text accessibilityRole="text" style={[styles.notice, tone === 'error' && styles.errorNotice]}>{children}</Text>;
 }
 
-function NativePlayer({ playback, onSave, onClose, onRetry }) {
+function NativePlayer({ playback, statusMessage, onSave, onAuthenticate, onClose, onRetry }) {
   const initialPosition = useRef(playback.positionSeconds);
   const player = useVideoPlayer({ uri: playback.grant.url, contentType: 'hls' }, instance => {
     instance.timeUpdateEventInterval = 15;
@@ -77,6 +77,9 @@ function NativePlayer({ playback, onSave, onClose, onRetry }) {
     currentTime.current = position;
     const safePosition = safePlaybackPosition(position);
     if (safePosition !== null) onSave(safePosition);
+  });
+  useEventListener(player, 'playingChange', ({ isPlaying }) => {
+    if (!isPlaying) saveCurrentPosition();
   });
 
   useEffect(() => {
@@ -102,6 +105,10 @@ function NativePlayer({ playback, onSave, onClose, onRetry }) {
       <Text accessibilityLiveRegion="polite" style={styles.muted}>
         {status === 'readyToPlay' ? 'Playback ready' : status === 'error' ? playbackErrorMessage(error) : 'Loading playback…'}
       </Text>
+      {!!statusMessage && <View style={styles.stack}>
+        <Notice tone="error">{statusMessage}</Notice>
+        {statusMessage.includes('session expired') && <ActionButton title="Sign in again" onPress={onAuthenticate} />}
+      </View>}
       {status === 'error' && <ActionButton title="Retry playback" onPress={onRetry} />}
     </ScrollView>
   );
@@ -335,7 +342,9 @@ function CatalogScreen({ client, fixtureClient, route, navigate, goToCatalog }) 
   if (identity) {
     if (playback) return <NativePlayer
       playback={playback}
+      statusMessage={playbackStatus}
       onSave={seconds => savePlaybackProgress(playback.episode, seconds)}
+      onAuthenticate={() => { setPlayback(null); setPendingEpisode(playback.episode); setSignInPrompt(true); setAuthStatus('Sign in to continue.'); }}
       onClose={() => { setPlayback(null); setPlaybackStatus(''); }}
       onRetry={() => startPlayback(playback.episode)}
     />;
