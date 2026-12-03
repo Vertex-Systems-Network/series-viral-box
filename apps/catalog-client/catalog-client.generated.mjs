@@ -32,8 +32,8 @@ export function createCatalogClient(base, transport = fetch) {
   }
   return Object.freeze({
     providers: signal => getJson(catalogOperations.listProviders, {}, signal),
-    list: ({ source, locale, cursor, limit } = {}, signal) =>
-      getJson(catalogOperations.listTitles, { source, locale, cursor, limit }, signal),
+    list: ({ source, locale, q, cursor, limit } = {}, signal) =>
+      getJson(catalogOperations.listTitles, { source, locale, q, cursor, limit }, signal),
     title: ({ source, id, locale }, signal) => {
       if (![source, id, locale].every(value => typeof value === 'string' && value.trim())) {
         throw new TypeError('Expected complete source, title, and locale identity');
