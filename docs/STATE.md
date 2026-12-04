@@ -94,6 +94,6 @@ Claimed on branch `codex/p5-03-native-bookmarks`, based on merged `main` (`6ee0e
 
 **Implementation:** Added native viewer-library list/save/remove methods, complete source/title/locale identity helpers, account-scoped My List, detail save/remove controls, sign-in gating, retry and empty states, session-expiry handling, and sign-out clearing. No API or offline-storage changes.
 
-**Verification:** `npm ci --prefix apps/mobile` passed; `npm test --prefix apps/mobile` passed (14/14); `npm run bundle --prefix apps/mobile` exported Android and iOS; `git diff --check` passed. Device visual acceptance has not run and remains part of the final UI pass.
+**Verification:** `npm ci --prefix apps/mobile` passed; `npm test --prefix apps/mobile` passed (14/14); `npm run bundle --prefix apps/mobile` exported Android and iOS; `git diff --check` passed. On exact head `88ce81d`, Expo fixture [#25](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47243087934), Catalog sync [#251](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47243087981), and Media playback [#211](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47243087880) passed, including Chromium fixture smoke. Device visual acceptance has not run and remains part of the final UI pass.
 
-**PR:** #56 is open as a draft. Implementation commit and exact-head CI are pending. Keep Figma visual matching last; P6-01 remains blocked on source, inventory and rights evidence.
+**PR:** #56 is open as a draft with implementation and CI complete. Keep Figma visual matching last; the local Figma bridge currently returns HTTP 404. P6-01 remains blocked on source, inventory and rights evidence.
