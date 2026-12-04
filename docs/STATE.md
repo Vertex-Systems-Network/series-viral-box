@@ -84,4 +84,13 @@ Claimed on branch `codex/p5-02-native-playback`, stacked on merged P5-01 (`main`
 
 **Verification:** On code head `5dcbcc0`, `npm ci --prefix apps/mobile`, `npm test --prefix apps/mobile` (10/10), `npm run bundle --prefix apps/mobile` (Android and iOS), the frozen root pnpm lockfile check, and `git diff --check` passed. Exact-head Expo fixture CI [#23](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47216269394), Catalog sync CI [#247](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47216269369), and Media playback CI [#207](https://github.com/Vertex-Systems-Network/series-viral-box/actions/runs/47216269898) passed, including Chromium fixture smoke. PR #54 merged to `main` as `c37f072`. No emulator/device playback or interruption test has run; JS export and fixture CI do not establish native device acceptance.
 
-**Next:** P6-01 remains blocked until a live source and its metadata/media rights are validated. Native offline retention also remains disabled pending the product policy decision. There is no dependency-ready functional backlog item to start without crossing either blocker; keep Figma visual matching as the final UI pass.
+**Next:** P5-03 extends the native app with the already-supported account bookmark API, without relying on live-provider rights or offline downloads. P6-01 remains blocked until a live source and its metadata/media rights are validated. Keep Figma visual matching as the final UI pass.
+
+
+## In progress: P5-03
+
+Claimed on branch `codex/p5-03-native-bookmarks`, based on merged `main` (`6ee0e46`). Add the native viewer-library slice: signed-in users can bookmark any catalog title, remove saved titles, and browse their account-scoped My List. Reuse the loopback native fixture session and existing `/v1/native/me/bookmarks` routes; no API schema change, provider rights expansion or offline storage.
+
+**Acceptance:** Add/list/delete requests preserve source, title ID and locale; saved state is scoped to the authenticated account; signed-out users receive a clear sign-in path; list loading, empty, error/retry, save/remove and sign-out states recover cleanly. Preserve Android/iOS bundle exports.
+
+**Next:** Implement the viewer-library client methods and native My List/detail controls, then test client behavior and export both platform bundles.
