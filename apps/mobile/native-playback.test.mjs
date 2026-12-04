@@ -38,14 +38,25 @@ test('native fixture client keeps authenticated traffic on loopback and clears a
     const path = new URL(url).pathname;
     if (path.endsWith('/login')) return Response.json({ token: 'a'.repeat(64), expiresAt: new Date(Date.now() + 60_000).toISOString(), user: { id: 'u1' } });
     if (path.endsWith('/session')) return sessionStatus === 200 ? Response.json({ user: { id: 'u1' } }) : Response.json({ error: 'login_required' }, { status: 401 });
+    if (path.endsWith('/me/bookmarks')) return Response.json({ items: [], saved: options.method === 'PUT' });
     return Response.json({ providers: [] });
   });
   await client.login('person@example.test', 'password');
   assert.deepEqual(await client.session(), { user: { id: 'u1' } });
+  const bookmark = { source: 'provider-a', id: 'series-a', locale: 'ar' };
+  await client.bookmarks();
+  await client.saveBookmark(bookmark);
+  await client.removeBookmark(bookmark);
+  const bookmarkRequests = seen.filter(({ url }) => new URL(url).pathname.endsWith('/me/bookmarks'));
+  assert.deepEqual(bookmarkRequests.map(({ url }) => [new URL(url).pathname, new URL(url).searchParams.get('source'), new URL(url).searchParams.get('titleId'), new URL(url).searchParams.get('locale')]), [
+    ['/v1/native/me/bookmarks', null, null, null],
+    ['/v1/native/me/bookmarks', 'provider-a', 'series-a', 'ar'],
+    ['/v1/native/me/bookmarks', 'provider-a', 'series-a', 'ar'],
+  ]);
+  assert.ok(bookmarkRequests.every(({ authorization }) => authorization === 'Bearer ' + 'a'.repeat(64)));
   sessionStatus = 401;
   await assert.rejects(client.session(), error => error.status === 401);
   await client.providers();
-  assert.equal(seen[1].authorization, 'Bearer ' + 'a'.repeat(64));
-  assert.equal(seen[3].authorization, null);
+  assert.equal(seen.find(({ url }) => new URL(url).pathname.endsWith('/providers')).authorization, null);
   assert.throws(() => createNativeFixtureClient('https://media.example'), /loopback origin/);
 });
