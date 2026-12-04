@@ -86,11 +86,14 @@ Claimed on branch `codex/p5-02-native-playback`, stacked on merged P5-01 (`main`
 
 **Next:** P5-03 extends the native app with the already-supported account bookmark API, without relying on live-provider rights or offline downloads. P6-01 remains blocked until a live source and its metadata/media rights are validated. Keep Figma visual matching as the final UI pass.
 
-
 ## In progress: P5-03
 
 Claimed on branch `codex/p5-03-native-bookmarks`, based on merged `main` (`6ee0e46`). Add the native viewer-library slice: signed-in users can bookmark any catalog title, remove saved titles, and browse their account-scoped My List. Reuse the loopback native fixture session and existing `/v1/native/me/bookmarks` routes; no API schema change, provider rights expansion or offline storage.
 
 **Acceptance:** Add/list/delete requests preserve source, title ID and locale; saved state is scoped to the authenticated account; signed-out users receive a clear sign-in path; list loading, empty, error/retry, save/remove and sign-out states recover cleanly. Preserve Android/iOS bundle exports.
 
-**Next:** Implement the viewer-library client methods and native My List/detail controls, then test client behavior and export both platform bundles.
+**Implementation:** Added native viewer-library list/save/remove methods, complete source/title/locale identity helpers, account-scoped My List, detail save/remove controls, sign-in gating, retry and empty states, session-expiry handling, and sign-out clearing. No API or offline-storage changes.
+
+**Verification:** `npm ci --prefix apps/mobile` passed; `npm test --prefix apps/mobile` passed (14/14); `npm run bundle --prefix apps/mobile` exported Android and iOS; `git diff --check` passed. Device visual acceptance has not run and remains part of the final UI pass.
+
+**PR:** #56 is open as a draft. Implementation commit and exact-head CI are pending. Keep Figma visual matching last; P6-01 remains blocked on source, inventory and rights evidence.
