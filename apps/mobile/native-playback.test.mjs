@@ -39,17 +39,20 @@ test('native fixture client keeps authenticated traffic on loopback and clears a
     if (path.endsWith('/login')) return Response.json({ token: 'a'.repeat(64), expiresAt: new Date(Date.now() + 60_000).toISOString(), user: { id: 'u1' } });
     if (path.endsWith('/session')) return sessionStatus === 200 ? Response.json({ user: { id: 'u1' } }) : Response.json({ error: 'login_required' }, { status: 401 });
     if (path.endsWith('/me/bookmarks')) return Response.json({ items: [], saved: options.method === 'PUT' });
+    if (path.endsWith('/me/progress')) return Response.json({ items: [] });
     return Response.json({ providers: [] });
   });
   await client.login('person@example.test', 'password');
   assert.deepEqual(await client.session(), { user: { id: 'u1' } });
   const bookmark = { source: 'provider-a', id: 'series-a', locale: 'ar' };
   await client.bookmarks();
+  await client.progressList();
   await client.saveBookmark(bookmark);
   await client.removeBookmark(bookmark);
-  const bookmarkRequests = seen.filter(({ url }) => new URL(url).pathname.endsWith('/me/bookmarks'));
+  const bookmarkRequests = seen.filter(({ url }) => /\/me\/(bookmarks|progress)$/.test(new URL(url).pathname));
   assert.deepEqual(bookmarkRequests.map(({ url }) => [new URL(url).pathname, new URL(url).searchParams.get('source'), new URL(url).searchParams.get('titleId'), new URL(url).searchParams.get('locale')]), [
     ['/v1/native/me/bookmarks', null, null, null],
+    ['/v1/native/me/progress', null, null, null],
     ['/v1/native/me/bookmarks', 'provider-a', 'series-a', 'ar'],
     ['/v1/native/me/bookmarks', 'provider-a', 'series-a', 'ar'],
   ]);

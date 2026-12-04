@@ -161,6 +161,11 @@ function CatalogScreen({ client, fixtureClient, route, navigate, goToCatalog }) 
   const [bookmarkBusy, setBookmarkBusy] = useState('');
   const [bookmarkMessage, setBookmarkMessage] = useState('');
   const bookmarkRequest = useRef(0);
+  const [progressItems, setProgressItems] = useState([]);
+  const [progressStatus, setProgressStatus] = useState('idle');
+  const [progressError, setProgressError] = useState('');
+  const [resumeTarget, setResumeTarget] = useState(null);
+  const progressRequest = useRef(0);
   const savingProgress = useRef(false);
   const queuedProgress = useRef(null);
   const identity = route.screen === 'detail' ? route.identity : null;
@@ -198,6 +203,52 @@ function CatalogScreen({ client, fixtureClient, route, navigate, goToCatalog }) 
   useEffect(() => {
     loadBookmarks();
   }, [loadBookmarks]);
+
+  const loadProgress = useCallback(async () => {
+    const requestId = ++progressRequest.current;
+    if (!viewer) {
+      setProgressItems([]);
+      setProgressStatus('idle');
+      setProgressError('');
+      return;
+    }
+    setProgressStatus('loading');
+    setProgressError('');
+    try {
+      const { items } = await fixtureClient.progressList();
+      if (requestId !== progressRequest.current) return;
+      const recent = (Array.isArray(items) ? items : []).filter(item =>
+        item && typeof item.source === 'string' && typeof item.title_id === 'string' &&
+        typeof item.locale === 'string' && typeof item.episode_id === 'string' &&
+        Number.isFinite(item.position_seconds) && item.position_seconds > 0,
+      ).slice(0, 10);
+      const rows = await Promise.all(recent.map(async item => {
+        const identity = { source: item.source, id: item.title_id, locale: item.locale };
+        try {
+          const title = await fixtureClient.title(identity);
+          const episode = title.episodes?.find(row => row.id === item.episode_id);
+          return { ...identity, episodeId: item.episode_id, positionSeconds: item.position_seconds, titleName: title.name, episodeName: episode?.name || `Episode ${item.episode_id}`, unavailable: !episode };
+        } catch {
+          return { ...identity, episodeId: item.episode_id, positionSeconds: item.position_seconds, titleName: 'Unavailable title', episodeName: `Episode ${item.episode_id}`, unavailable: true };
+        }
+      }));
+      if (requestId !== progressRequest.current) return;
+      setProgressItems(rows);
+      setProgressStatus('ready');
+    } catch (error) {
+      if (requestId !== progressRequest.current) return;
+      if (error.status === 401) {
+        setViewer(null);
+        setAuthStatus('Your fixture session expired. Sign in again to access My List.');
+      }
+      setProgressError(error.status === 401 ? 'Your session expired. Sign in again to view progress.' : 'Could not load recent progress. Try again.');
+      setProgressStatus('error');
+    }
+  }, [fixtureClient, viewer]);
+
+  useEffect(() => {
+    loadProgress();
+  }, [loadProgress]);
 
   useEffect(() => {
     let active = true;
@@ -446,6 +497,7 @@ function CatalogScreen({ client, fixtureClient, route, navigate, goToCatalog }) 
 
   const signOut = async () => {
     bookmarkRequest.current += 1;
+    progressRequest.current += 1;
     try { await fixtureClient.logout(); }
     finally {
       setViewer(null);
@@ -456,6 +508,9 @@ function CatalogScreen({ client, fixtureClient, route, navigate, goToCatalog }) 
       setBookmarkStatus('idle');
       setBookmarkError('');
       setBookmarkMessage('');
+      setProgressItems([]);
+      setProgressStatus('idle');
+      setProgressError('');
     }
   };
 
@@ -466,6 +521,22 @@ function CatalogScreen({ client, fixtureClient, route, navigate, goToCatalog }) 
       <Text accessibilityRole="header" style={styles.title}>My List</Text>
       <Text style={styles.muted}>Titles saved to your account.</Text>
       {!viewer && <SignInPanel heading="Sign in to view My List" email={email} password={password} authStatus={authStatus} setEmail={setEmail} setPassword={setPassword} onSignIn={signIn} />}
+      {viewer && <View style={styles.sectionHeading}><Text accessibilityRole="header" style={styles.sectionTitle}>Continue watching</Text></View>}
+      {viewer && progressStatus === 'loading' && <View style={styles.loading}><ActivityIndicator accessibilityLabel="Loading recent progress" /><Text style={styles.muted}>Loading recent progress…</Text></View>}
+      {viewer && progressStatus === 'error' && <View style={styles.stack}><Notice tone="error">{progressError}</Notice><ActionButton title="Retry progress" secondary onPress={loadProgress} /></View>}
+      {viewer && progressStatus === 'ready' && progressItems.length === 0 && <Text style={styles.muted}>Episodes you start will appear here.</Text>}
+      {viewer && progressStatus === 'ready' && progressItems.map(item => {
+        const identity = { source: item.source, id: item.id, locale: item.locale };
+        const key = JSON.stringify([item.source, item.id, item.locale, item.episodeId]);
+        const position = `${Math.floor(item.positionSeconds / 60)}:${String(item.positionSeconds % 60).padStart(2, '0')}`;
+        return <View key={key} style={styles.savedItem}>
+          <Text style={styles.providerLabel}>{item.source} · {item.locale}</Text>
+          <Text style={styles.cardTitle}>{item.titleName}</Text>
+          <Text style={styles.muted}>{item.episodeName} · Resume at {position}</Text>
+          <ActionButton title={item.unavailable || item.source !== 'fixture' ? 'Open series' : 'Continue'} secondary onPress={() => { setResumeTarget(item.unavailable || item.source !== 'fixture' ? null : { ...identity, episodeId: item.episodeId }); setMyListOpen(false); openTitle(identity); }} />
+        </View>;
+      })}
+      {viewer && <View style={styles.sectionHeading}><Text accessibilityRole="header" style={styles.sectionTitle}>Saved titles</Text></View>}
       {viewer && bookmarkStatus === 'loading' && <View style={styles.loading}><ActivityIndicator accessibilityLabel="Loading My List" /><Text style={styles.muted}>Loading My List…</Text></View>}
       {viewer && bookmarkStatus === 'error' && <View style={styles.stack}><Notice tone="error">{bookmarkError}</Notice><ActionButton title="Retry My List" onPress={loadBookmarks} /></View>}
       {viewer && bookmarkStatus === 'ready' && bookmarks.length === 0 && <Notice>Your list is empty. Save a series from its details to keep it here.</Notice>}
@@ -502,6 +573,11 @@ function CatalogScreen({ client, fixtureClient, route, navigate, goToCatalog }) 
           <Text accessibilityRole="header" style={styles.title}>{detail.title.name}</Text>
           <Text style={styles.meta}>{detail.title.source} · {detail.title.locale}</Text>
           <Text style={styles.synopsis}>{detail.title.synopsis || 'No synopsis is available.'}</Text>
+          {resumeTarget && titleIdentityKey(resumeTarget) === identityKey && detail.title.episodes.some(row => row.id === resumeTarget.episodeId) && <ActionButton title={`Resume ${detail.title.episodes.find(row => row.id === resumeTarget.episodeId)?.name || 'episode'}`} onPress={() => {
+            const episode = detail.title.episodes.find(row => row.id === resumeTarget.episodeId);
+            if (episode) requestPlayback(episode);
+            setResumeTarget(null);
+          }} />}
           <ActionButton
             title={!viewer ? 'Save to My List' : bookmarkStatus === 'loading' ? 'Checking My List…' : bookmarks.some(item => bookmarkRecordKey(item) === bookmarkKey(detail.title)) ? 'Remove from My List' : 'Save to My List'}
             secondary

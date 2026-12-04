@@ -39,24 +39,26 @@ test('native catalog client loads details using all source-specific identity fie
   assert.equal(result.id, 'series/one');
 });
 
-test('native viewer library lists, saves and removes bookmarks using complete title identity', async () => {
+test('native viewer library lists progress and lists, saves and removes bookmarks using complete title identity', async () => {
   const requests = [];
   const client = createCatalogClient('http://localhost:3103', async (url, options) => {
     requests.push({ url: new URL(url), options });
-    return jsonResponse(requests.length === 1 ? { items: [] } : { saved: options.method === 'PUT' });
+    return jsonResponse(requests.length <= 2 ? { items: [] } : { saved: options.method === 'PUT' });
   }, { nativeFixture: true });
   const title = { source: 'provider/one', id: 'series/one', locale: 'ar' };
 
   await client.bookmarks();
+  await client.progressList();
   await client.saveBookmark(title);
   await client.removeBookmark(title);
 
   assert.deepEqual(requests.map(({ url, options }) => [url.pathname, options.method]), [
     ['/v1/native/me/bookmarks', 'GET'],
+    ['/v1/native/me/progress', 'GET'],
     ['/v1/native/me/bookmarks', 'PUT'],
     ['/v1/native/me/bookmarks', 'DELETE'],
   ]);
-  for (const { url } of requests.slice(1)) {
+  for (const { url } of requests.slice(2)) {
     assert.equal(url.searchParams.get('source'), 'provider/one');
     assert.equal(url.searchParams.get('titleId'), 'series/one');
     assert.equal(url.searchParams.get('locale'), 'ar');

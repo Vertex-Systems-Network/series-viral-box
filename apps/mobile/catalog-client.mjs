@@ -39,6 +39,7 @@ export function createCatalogClient(base, transport = fetch, { nativeFixture = f
     bookmarks: signal => getJson(viewerBase + '/me/bookmarks', {}, 'GET', signal),
     saveBookmark: identity => getJson(viewerBase + '/me/bookmarks', titleQuery(identity), 'PUT'),
     removeBookmark: identity => getJson(viewerBase + '/me/bookmarks', titleQuery(identity), 'DELETE'),
+    progressList: signal => getJson(viewerBase + '/me/progress', {}, 'GET', signal),
     /** @param {EpisodeIdentity} identity */
     progress: (identity, signal) => getJson(viewerBase + '/me/progress', episodeQuery(identity), 'GET', signal),
     /** @param {EpisodeIdentity} identity */
