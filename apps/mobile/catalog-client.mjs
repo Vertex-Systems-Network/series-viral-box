@@ -28,6 +28,7 @@ export function createCatalogClient(base, transport = fetch, { nativeFixture = f
 
   const viewerBase = nativeFixture ? '/v1/native' : '/v1';
   const episodeQuery = ({ source, id, locale, episodeId }) => ({ source, titleId: id, locale, episodeId });
+  const titleQuery = ({ source, id, locale }) => ({ source, titleId: id, locale });
   const catalog = createGeneratedCatalogClient(origin.href, transport);
 
   return {
@@ -35,6 +36,10 @@ export function createCatalogClient(base, transport = fetch, { nativeFixture = f
     list: catalog.list,
     /** @param {TitleIdentity} identity */
     title: catalog.title,
+    bookmarks: signal => getJson(viewerBase + '/me/bookmarks', {}, 'GET', signal),
+    saveBookmark: identity => getJson(viewerBase + '/me/bookmarks', titleQuery(identity), 'PUT'),
+    removeBookmark: identity => getJson(viewerBase + '/me/bookmarks', titleQuery(identity), 'DELETE'),
+    progressList: signal => getJson(viewerBase + '/me/progress', {}, 'GET', signal),
     /** @param {EpisodeIdentity} identity */
     progress: (identity, signal) => getJson(viewerBase + '/me/progress', episodeQuery(identity), 'GET', signal),
     /** @param {EpisodeIdentity} identity */

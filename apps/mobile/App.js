@@ -17,6 +17,7 @@ import {
 import { createCatalogClient } from '../catalog-client/catalog-client.generated.mjs';
 import { catalogRouteReducer, initialCatalogRoute, titleIdentityKey } from './catalog-navigation.mjs';
 import { createNativeFixtureClient } from './native-fixture-client.mjs';
+import { bookmarkIdentity, bookmarkKey, bookmarkRecordKey } from './native-library.mjs';
 import { episodeIdentity, playbackErrorMessage, safePlaybackPosition } from './native-playback.mjs';
 
 const defaultOrigin = Platform.OS === 'android' ? 'http://10.0.2.2:3103' : 'http://localhost:3103';
@@ -51,6 +52,16 @@ function ActionButton({ title, onPress, accessibilityLabel, disabled = false, se
 
 function Notice({ children, tone = 'neutral' }) {
   return <Text accessibilityRole="text" style={[styles.notice, tone === 'error' && styles.errorNotice]}>{children}</Text>;
+}
+
+function SignInPanel({ heading, email, password, authStatus, setEmail, setPassword, onSignIn }) {
+  return <View style={styles.stack}>
+    <Text accessibilityRole="header" style={styles.sectionTitle}>{heading}</Text>
+    <TextInput accessibilityLabel="Email" autoCapitalize="none" autoComplete="email" keyboardType="email-address" onChangeText={setEmail} placeholder="Email" value={email} style={styles.searchInput} />
+    <TextInput accessibilityLabel="Password" autoComplete="current-password" onChangeText={setPassword} placeholder="Password" secureTextEntry value={password} style={styles.searchInput} />
+    <ActionButton title="Sign in" disabled={!email || !password || authStatus === 'Signing in…'} onPress={onSignIn} />
+    {!!authStatus && <Notice tone={authStatus.startsWith('Email or') || authStatus.includes('unavailable') ? 'error' : 'neutral'}>{authStatus}</Notice>}
+  </View>;
 }
 
 function NativePlayer({ playback, statusMessage, onSave, onAuthenticate, onClose, onRetry }) {
@@ -143,11 +154,101 @@ function CatalogScreen({ client, fixtureClient, route, navigate, goToCatalog }) 
   const [playback, setPlayback] = useState(null);
   const [playbackStatus, setPlaybackStatus] = useState('');
   const [savedPosition, setSavedPosition] = useState(null);
+  const [myListOpen, setMyListOpen] = useState(false);
+  const [bookmarks, setBookmarks] = useState([]);
+  const [bookmarkStatus, setBookmarkStatus] = useState('idle');
+  const [bookmarkError, setBookmarkError] = useState('');
+  const [bookmarkBusy, setBookmarkBusy] = useState('');
+  const [bookmarkMessage, setBookmarkMessage] = useState('');
+  const bookmarkRequest = useRef(0);
+  const [progressItems, setProgressItems] = useState([]);
+  const [progressStatus, setProgressStatus] = useState('idle');
+  const [progressError, setProgressError] = useState('');
+  const [resumeTarget, setResumeTarget] = useState(null);
+  const progressRequest = useRef(0);
   const savingProgress = useRef(false);
   const queuedProgress = useRef(null);
   const identity = route.screen === 'detail' ? route.identity : null;
   const identityKey = identity ? titleIdentityKey(identity) : '';
   const [detail, setDetail] = useState({ status: 'idle', title: null });
+
+  const loadBookmarks = useCallback(async () => {
+    const requestId = ++bookmarkRequest.current;
+    if (!viewer) {
+      setBookmarks([]);
+      setBookmarkStatus('idle');
+      setBookmarkError('');
+      return;
+    }
+    setBookmarkStatus('loading');
+    setBookmarkError('');
+    try {
+      const { items } = await fixtureClient.bookmarks();
+      if (requestId !== bookmarkRequest.current) return;
+      setBookmarks(Array.isArray(items) ? items : []);
+      setBookmarkStatus('ready');
+    } catch (error) {
+      if (requestId !== bookmarkRequest.current) return;
+      if (error.status === 401) {
+        setViewer(null);
+        setAuthStatus('Your fixture session expired. Sign in again to access My List.');
+        setBookmarkError('Your session expired. Sign in again to view My List.');
+      } else {
+        setBookmarkError('Could not load My List. Check your connection and try again.');
+      }
+      setBookmarkStatus('error');
+    }
+  }, [fixtureClient, viewer]);
+
+  useEffect(() => {
+    loadBookmarks();
+  }, [loadBookmarks]);
+
+  const loadProgress = useCallback(async () => {
+    const requestId = ++progressRequest.current;
+    if (!viewer) {
+      setProgressItems([]);
+      setProgressStatus('idle');
+      setProgressError('');
+      return;
+    }
+    setProgressStatus('loading');
+    setProgressError('');
+    try {
+      const { items } = await fixtureClient.progressList();
+      if (requestId !== progressRequest.current) return;
+      const recent = (Array.isArray(items) ? items : []).filter(item =>
+        item && typeof item.source === 'string' && typeof item.title_id === 'string' &&
+        typeof item.locale === 'string' && typeof item.episode_id === 'string' &&
+        Number.isFinite(item.position_seconds) && item.position_seconds > 0,
+      ).slice(0, 10);
+      const rows = await Promise.all(recent.map(async item => {
+        const identity = { source: item.source, id: item.title_id, locale: item.locale };
+        try {
+          const title = await fixtureClient.title(identity);
+          const episode = title.episodes?.find(row => row.id === item.episode_id);
+          return { ...identity, episodeId: item.episode_id, positionSeconds: item.position_seconds, titleName: title.name, episodeName: episode?.name || `Episode ${item.episode_id}`, unavailable: !episode };
+        } catch {
+          return { ...identity, episodeId: item.episode_id, positionSeconds: item.position_seconds, titleName: 'Unavailable title', episodeName: `Episode ${item.episode_id}`, unavailable: true };
+        }
+      }));
+      if (requestId !== progressRequest.current) return;
+      setProgressItems(rows);
+      setProgressStatus('ready');
+    } catch (error) {
+      if (requestId !== progressRequest.current) return;
+      if (error.status === 401) {
+        setViewer(null);
+        setAuthStatus('Your fixture session expired. Sign in again to access My List.');
+      }
+      setProgressError(error.status === 401 ? 'Your session expired. Sign in again to view progress.' : 'Could not load recent progress. Try again.');
+      setProgressStatus('error');
+    }
+  }, [fixtureClient, viewer]);
+
+  useEffect(() => {
+    loadProgress();
+  }, [loadProgress]);
 
   useEffect(() => {
     let active = true;
@@ -244,6 +345,69 @@ function CatalogScreen({ client, fixtureClient, route, navigate, goToCatalog }) 
     setDetailRetry(value => value + 1);
   };
 
+  const toggleBookmark = useCallback(async title => {
+    if (!viewer) {
+      setSignInPrompt(true);
+      setAuthStatus('Sign in to save titles to My List.');
+      return;
+    }
+    let identity;
+    try { identity = bookmarkIdentity(title); }
+    catch {
+      setBookmarkError('This title cannot be saved because its identity is incomplete.');
+      return;
+    }
+    const key = bookmarkKey(identity);
+    const exists = bookmarks.some(item => bookmarkRecordKey(item) === key);
+    setBookmarkBusy(key);
+    setBookmarkError('');
+    setBookmarkMessage('');
+    try {
+      if (exists) {
+        await fixtureClient.removeBookmark(identity);
+        setBookmarks(items => items.filter(item => bookmarkRecordKey(item) !== key));
+        setBookmarkMessage('Removed from My List.');
+      } else {
+        await fixtureClient.saveBookmark(identity);
+        setBookmarks(items => [{ source: identity.source, title_id: identity.id, locale: identity.locale, name: title.name || 'Saved series' }, ...items]);
+        setBookmarkMessage('Saved to My List.');
+      }
+      setBookmarkStatus('ready');
+    } catch (error) {
+      if (error.status === 401) {
+        setViewer(null);
+        setSignInPrompt(true);
+        setAuthStatus('Your fixture session expired. Sign in again to save titles.');
+      } else {
+        setBookmarkError('Could not update My List. Check your connection and try again.');
+      }
+    } finally {
+      setBookmarkBusy('');
+    }
+  }, [bookmarks, fixtureClient, viewer]);
+
+  const removeBookmark = useCallback(async item => {
+    const identity = bookmarkIdentity({ source: item.source, id: item.title_id, locale: item.locale });
+    const key = bookmarkKey(identity);
+    setBookmarkBusy(key);
+    setBookmarkError('');
+    try {
+      await fixtureClient.removeBookmark(identity);
+      setBookmarks(items => items.filter(row => bookmarkRecordKey(row) !== key));
+      setBookmarkMessage('Removed from My List.');
+    } catch (error) {
+      if (error.status === 401) {
+        setViewer(null);
+        setAuthStatus('Your fixture session expired. Sign in again to edit My List.');
+        setBookmarkError('Your session expired. Sign in again to edit My List.');
+      } else {
+        setBookmarkError('Could not remove this title. Check your connection and try again.');
+      }
+    } finally {
+      setBookmarkBusy('');
+    }
+  }, [fixtureClient]);
+
   const savePlaybackProgress = useCallback(async (episode, seconds) => {
     const position = safePlaybackPosition(seconds);
     if (!viewer || position === null) return;
@@ -332,14 +496,63 @@ function CatalogScreen({ client, fixtureClient, route, navigate, goToCatalog }) 
   };
 
   const signOut = async () => {
+    bookmarkRequest.current += 1;
+    progressRequest.current += 1;
     try { await fixtureClient.logout(); }
     finally {
       setViewer(null);
       setPlayback(null);
       setSignInPrompt(false);
       setPendingEpisode(null);
+      setBookmarks([]);
+      setBookmarkStatus('idle');
+      setBookmarkError('');
+      setBookmarkMessage('');
+      setProgressItems([]);
+      setProgressStatus('idle');
+      setProgressError('');
     }
   };
+
+  if (myListOpen) {
+    return <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+      <ActionButton title="‹  Back to catalog" secondary onPress={() => setMyListOpen(false)} />
+      {viewer && <View style={styles.viewerBar}><Text style={styles.meta}>Signed in as {viewer.email}</Text><ActionButton title="Sign out" secondary onPress={signOut} /></View>}
+      <Text accessibilityRole="header" style={styles.title}>My List</Text>
+      <Text style={styles.muted}>Titles saved to your account.</Text>
+      {!viewer && <SignInPanel heading="Sign in to view My List" email={email} password={password} authStatus={authStatus} setEmail={setEmail} setPassword={setPassword} onSignIn={signIn} />}
+      {viewer && <View style={styles.sectionHeading}><Text accessibilityRole="header" style={styles.sectionTitle}>Continue watching</Text></View>}
+      {viewer && progressStatus === 'loading' && <View style={styles.loading}><ActivityIndicator accessibilityLabel="Loading recent progress" /><Text style={styles.muted}>Loading recent progress…</Text></View>}
+      {viewer && progressStatus === 'error' && <View style={styles.stack}><Notice tone="error">{progressError}</Notice><ActionButton title="Retry progress" secondary onPress={loadProgress} /></View>}
+      {viewer && progressStatus === 'ready' && progressItems.length === 0 && <Text style={styles.muted}>Episodes you start will appear here.</Text>}
+      {viewer && progressStatus === 'ready' && progressItems.map(item => {
+        const identity = { source: item.source, id: item.id, locale: item.locale };
+        const key = JSON.stringify([item.source, item.id, item.locale, item.episodeId]);
+        const position = `${Math.floor(item.positionSeconds / 60)}:${String(item.positionSeconds % 60).padStart(2, '0')}`;
+        return <View key={key} style={styles.savedItem}>
+          <Text style={styles.providerLabel}>{item.source} · {item.locale}</Text>
+          <Text style={styles.cardTitle}>{item.titleName}</Text>
+          <Text style={styles.muted}>{item.episodeName} · Resume at {position}</Text>
+          <ActionButton title={item.unavailable || item.source !== 'fixture' ? 'Open series' : 'Continue'} secondary onPress={() => { setResumeTarget(item.unavailable || item.source !== 'fixture' ? null : { ...identity, episodeId: item.episodeId }); setMyListOpen(false); openTitle(identity); }} />
+        </View>;
+      })}
+      {viewer && <View style={styles.sectionHeading}><Text accessibilityRole="header" style={styles.sectionTitle}>Saved titles</Text></View>}
+      {viewer && bookmarkStatus === 'loading' && <View style={styles.loading}><ActivityIndicator accessibilityLabel="Loading My List" /><Text style={styles.muted}>Loading My List…</Text></View>}
+      {viewer && bookmarkStatus === 'error' && <View style={styles.stack}><Notice tone="error">{bookmarkError}</Notice><ActionButton title="Retry My List" onPress={loadBookmarks} /></View>}
+      {viewer && bookmarkStatus === 'ready' && bookmarks.length === 0 && <Notice>Your list is empty. Save a series from its details to keep it here.</Notice>}
+      {!!bookmarkMessage && <Notice>{bookmarkMessage}</Notice>}
+      {viewer && bookmarkStatus === 'ready' && bookmarks.map(item => {
+        const key = bookmarkKey({ source: item.source, id: item.title_id, locale: item.locale });
+        return <View key={key} style={styles.savedItem}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Open ${item.name || 'saved series'}, ${item.source}, ${item.locale}`} onPress={() => { setMyListOpen(false); openTitle({ source: item.source, id: item.title_id, locale: item.locale }); }} style={styles.savedItemOpen}>
+            <Text style={styles.providerLabel}>{item.source} · {item.locale}</Text>
+            <Text style={styles.cardTitle}>{item.name || 'Saved series'}</Text>
+          </Pressable>
+          <ActionButton title={bookmarkBusy === key ? 'Removing…' : 'Remove'} secondary disabled={bookmarkBusy === key} onPress={() => removeBookmark(item)} />
+        </View>;
+      })}
+    </ScrollView>;
+  }
 
   if (identity) {
     if (playback) return <NativePlayer
@@ -360,14 +573,21 @@ function CatalogScreen({ client, fixtureClient, route, navigate, goToCatalog }) 
           <Text accessibilityRole="header" style={styles.title}>{detail.title.name}</Text>
           <Text style={styles.meta}>{detail.title.source} · {detail.title.locale}</Text>
           <Text style={styles.synopsis}>{detail.title.synopsis || 'No synopsis is available.'}</Text>
+          {resumeTarget && titleIdentityKey(resumeTarget) === identityKey && detail.title.episodes.some(row => row.id === resumeTarget.episodeId) && <ActionButton title={`Resume ${detail.title.episodes.find(row => row.id === resumeTarget.episodeId)?.name || 'episode'}`} onPress={() => {
+            const episode = detail.title.episodes.find(row => row.id === resumeTarget.episodeId);
+            if (episode) requestPlayback(episode);
+            setResumeTarget(null);
+          }} />}
+          <ActionButton
+            title={!viewer ? 'Save to My List' : bookmarkStatus === 'loading' ? 'Checking My List…' : bookmarks.some(item => bookmarkRecordKey(item) === bookmarkKey(detail.title)) ? 'Remove from My List' : 'Save to My List'}
+            secondary
+            disabled={bookmarkBusy === bookmarkKey(detail.title) || (viewer && bookmarkStatus === 'loading')}
+            onPress={() => toggleBookmark(detail.title)}
+          />
+          {!!bookmarkError && <Notice tone="error">{bookmarkError}</Notice>}
+          {!!bookmarkMessage && <Notice>{bookmarkMessage}</Notice>}
           <View style={styles.sectionHeading}><Text accessibilityRole="header" style={styles.sectionTitle}>Episodes</Text><Text style={styles.meta}>{detail.title.episodes.length}</Text></View>
-          {signInPrompt && <View style={styles.stack}>
-            <Text accessibilityRole="header" style={styles.sectionTitle}>Sign in to watch</Text>
-            <TextInput accessibilityLabel="Email" autoCapitalize="none" autoComplete="email" keyboardType="email-address" onChangeText={setEmail} placeholder="Email" value={email} style={styles.searchInput} />
-            <TextInput accessibilityLabel="Password" autoComplete="current-password" onChangeText={setPassword} placeholder="Password" secureTextEntry value={password} style={styles.searchInput} />
-            <ActionButton title="Sign in" disabled={!email || !password || authStatus === 'Signing in…'} onPress={signIn} />
-            {!!authStatus && <Notice tone={authStatus.startsWith('Email or') || authStatus.includes('unavailable') ? 'error' : 'neutral'}>{authStatus}</Notice>}
-          </View>}
+          {signInPrompt && <SignInPanel heading="Sign in to watch or save titles" email={email} password={password} authStatus={authStatus} setEmail={setEmail} setPassword={setPassword} onSignIn={signIn} />}
           {!!playbackStatus && <Notice tone="error">{playbackStatus}</Notice>}
           {savedPosition !== null && <Notice>Progress saved at {savedPosition}s.</Notice>}
           {detail.title.source !== 'fixture' && <Notice>Playback is not available for this source yet.</Notice>}
@@ -396,6 +616,7 @@ function CatalogScreen({ client, fixtureClient, route, navigate, goToCatalog }) 
         <Text accessibilityRole="header" style={styles.title}>Browse series</Text>
         <Text style={styles.muted}>Find a story and explore its episodes.</Text>
       </View>
+      <ActionButton title={viewer ? `My List · ${bookmarks.length}` : 'My List'} secondary onPress={() => { setBookmarkMessage(''); setMyListOpen(true); }} />
       <View style={styles.searchRow}>
         <TextInput
           accessibilityLabel="Search series"
@@ -501,6 +722,8 @@ const styles = StyleSheet.create({
   stack: { gap: 10 },
   synopsis: { color: colors.text, fontSize: 15, lineHeight: 23, paddingVertical: 6 },
   episode: { minHeight: 64, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, justifyContent: 'center', gap: 3 },
+  savedItem: { padding: 12, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: 10 },
+  savedItemOpen: { minHeight: 52, justifyContent: 'center', gap: 4 },
   viewerBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   video: { width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000', borderRadius: 12 },
   episodeNumber: { color: colors.accent, fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
